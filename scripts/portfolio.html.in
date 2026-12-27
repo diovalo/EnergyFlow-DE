@@ -1,106 +1,146 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore six years of German electricity generation, demand, wholesale prices and trading across nine dashboards.">
 <title>EnergyFlow DE | German electricity market</title>
 <style>
+/* Hallmark | redesign: full | genre: editorial | theme: custom | EnergyFlow DE | signature: monthly high and low on a ruled price chart */
+/* Critique: the earlier tiles gave every value equal weight. Keep the four figures together and open the page to the price curve. */
+/* Hallmark · dropped tide · retired decorative gradient */
+/* Hallmark · dropped waves · retired decorative wave paths */
+:root{
+ --paper:#f8f8f1;--ink:#122f2d;--teal:#026959;--muted:#506360;--line:#c5cec5;
+ --glass:#f8f8f1ee;--mist:#e6ede5;--deep:#073e38;--mint:#78f3d2;--pale:#c6e7dc;
+ --orange:#b54316;--blue:#365c96;--shade:#0b211ec9;--warn:#fde9c8;--fail:#ffe0db;
+ --sans:"Segoe UI",Arial,sans-serif;--display:Georgia,"Times New Roman",serif
+}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--teal:#78f3d2;--line:#c1eaff24;--muted:#b0c6d3;--glass:linear-gradient(125deg,#29485980,#112738aa)}
-body{margin:0;color:#f1f8fc;background:#071420;font:16px/1.5 "Segoe UI Variable","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-.sky{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 87% 1%,#116965 0,transparent 41%),radial-gradient(ellipse at 0% 85%,#233966,transparent 44%),linear-gradient(130deg,#081923,#081421 68%,#101930);overflow:hidden}
-.sky svg{width:100%;height:100%}
+[hidden]{display:none!important}
+button:active,select:active{border-color:var(--ink);background:var(--line)}
+button:disabled{background:var(--mist);color:var(--muted);cursor:not-allowed}
+
+html,body{overflow-x:clip}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0}
-button,select{font-family:inherit;font-size:14px;font-weight:600;line-height:1.45;color:inherit;background:#badcff0b;cursor:pointer;border:1px solid #bcdef437;border-radius:11px;padding:9px 14px;transition:background .18s,border-color .18s,color .18s}
-option{background:#102637;color:white}
-button:hover,select:hover{border-color:var(--teal);color:var(--teal);background:#78f3d20e}
-:focus-visible{outline:3px solid #ffbd80;outline-offset:3px}
-a{color:inherit;text-underline-offset:3px}a:hover{color:var(--teal)}
-header{background:#07141d70;border-bottom:1px solid var(--line);backdrop-filter:blur(20px)}
-.row,.top,.heading,.tools,.pager,.titlebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.top,.shell{max-width:1580px;margin:auto;padding:0 3.5vw}
-.top{min-height:74px}.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:650;letter-spacing:-.9px}
-.brand svg{filter:drop-shadow(0 0 9px #57ffce66)}
-.brand span{color:var(--teal);border:1px solid #78f3d245;border-radius:6px;padding:2px 6px;font:600 12px/1.4 Consolas,monospace;letter-spacing:1px}
-.top .row{gap:26px}.top a{text-decoration:none;font-size:14px}
-.shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:2.6vw;padding-top:34px}
-aside,.box,dialog,.notes article,#mobile{background:var(--glass);backdrop-filter:blur(22px) saturate(120%);border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px #ffffff0a,0 12px 30px #020b161f}
-aside{align-self:start;position:sticky;top:18px;max-height:calc(100dvh - 36px);overflow:auto;padding:20px 11px 6px}
-.kicker,aside h2{color:var(--teal);text-transform:uppercase;letter-spacing:1.8px;font:600 12px/1.5 Consolas,monospace}
-aside h2{padding:0 13px 15px;color:var(--muted)}
-nav button{display:flex;border:1px solid transparent;width:100%;background:transparent;text-align:left;align-items:center;gap:13px;padding:13px 11px;margin-bottom:3px;line-height:1.35;font-size:15px;font-weight:500;color:#d0dfeb}
-nav svg{width:19px;flex:none;color:#94b1c6}
-nav button[aria-pressed=true]{background:linear-gradient(105deg,#55e5c72e,#55e5c70a);color:var(--teal);border-color:#85ffdd42;font-weight:600}
-nav button:is(:hover,[aria-pressed=true]) svg{color:inherit}
-aside p{font-size:13px;line-height:1.8;color:var(--muted);padding:17px 11px;border-top:1px solid var(--line);margin-top:16px}
-main{min-width:0}h1{font-size:clamp(31px,3vw,48px);font-weight:550;line-height:1.14;letter-spacing:-.045em;margin-top:6px}
-h2{font-size:19px;font-weight:600;letter-spacing:-.45px;line-height:1.3}h3{font-size:16px}
-.tools{gap:9px}.tools select,.tools button{background:#0b2537a8;backdrop-filter:blur(16px);padding:11px 16px}
-.tools select{color:var(--teal)}.fixed:empty{display:none}
-#caption{max-width:86ch;margin:12px 0 24px;color:#c5d8e2}
-#stats,.plots,.notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.box{padding:22px;min-width:0}
-.stat{container-type:inline-size;padding:18px 20px;position:relative;--accent:var(--teal)}
-.stat:nth-child(2){--accent:#92c6ff}.stat:nth-child(3){--accent:#c5b2ff}.stat:nth-child(4){--accent:#ffc18c}
-.stat:first-child{background:linear-gradient(125deg,#19615eb0,#12404c90);border-color:#85ffdd4a}
-small,footer,summary,.fixed{font-size:14px;color:var(--muted)}
-.stat strong{display:block;font-size:clamp(21px,2.1vw,35px);font-weight:550;letter-spacing:-.04em;line-height:1.25;margin:6px 0}
-.stat small{display:block}.stat small:first-child{color:var(--accent);font-weight:600}
-.spark{position:absolute;width:34%;height:27px;bottom:15px;right:9%;color:var(--accent)}
-@container (max-width:164px){.spark{width:26%;right:7%;height:20px}}
-@container (max-width:122px){.spark{position:static;display:block;width:100%;height:26px;margin-top:5px}.stat strong{font-size:18px}}
-.plots{grid-template-columns:1.38fr 1fr;margin:16px 0}
-.plots article{display:flex;flex-direction:column;gap:5px}
-.chart{width:100%;display:block;overflow:visible;margin:auto 0}.chart text{fill:var(--muted);font-family:inherit}
-.chart circle:hover{r:6}
-.bar{margin:11px 0 0}.bar .row{font-size:14px;line-height:1.25;gap:5px}.bar b{font-weight:600}
-.track{background:#c9e8ff14;border-radius:6px;margin-top:7px;overflow:hidden}.track div{height:7px;border-radius:6px;background:var(--teal);background-image:linear-gradient(90deg,#00193244,transparent)}
-.keys{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.keys i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
-.detail{margin:16px 0}.detail button{color:var(--teal)}.scroll{overflow:auto;margin-top:16px}
-table{border-collapse:collapse;font-size:14px;width:100%}td,th{text-align:right;padding:11px 9px;border-bottom:1px solid var(--line)}th{background:#09182966;font-weight:600;color:#c1d9e8}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}tbody tr:hover{background:#78f3d20c}
-.warn{color:#ffd39e;background:#ffb25419}.fail{color:#ffa9be;background:#ff306319}
-.pager{margin:24px 0}.pager small{font-weight:600}
-#engineering{border-top:1px solid var(--line);padding:28px 0 12px}.notes{grid-template-columns:repeat(3,1fr);margin:18px 0}.notes article{padding:20px}.notes p,footer{font-size:14px;color:var(--muted);margin:7px 0}footer{padding:10px 0 30px}
-dialog{padding:0;width:96vw;max-width:96vw;max-height:96dvh;background:#102537;color:inherit;border:0}dialog::backdrop{background:#030e1bd9;backdrop-filter:blur(9px)}body:has(dialog[open]){overflow:hidden}
-dialog[open]{height:96dvh;display:flex;flex-direction:column}.titlebar{padding:12px 16px;gap:8px}.titlebar .row{gap:5px}.titlebar button{padding:6px 11px}.titlebar strong{font-size:16px}
-#pane{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}#large{display:block;margin:auto;max-width:none}#viewerNote{padding:8px 16px}
+h1,h2,h3{overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{font:normal clamp(38px,4.2vw,65px)/1.07 var(--display);letter-spacing:-.045em}
+h2{font:normal 28px/1.2 var(--display);letter-spacing:-.03em}
+h3{font-size:17px}
+button,select{font:600 14px/1.4 var(--sans);color:inherit;background:transparent;cursor:pointer;border:1px solid var(--line);border-radius:4px;padding:8px 16px}
+button:hover,select:hover{background:var(--mist);border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--teal)}
+.row,.top,.heading,.tools,.pager,.viewer-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top,.shell{width:92%;max-width:1320px;margin:auto}
+.top{min-height:64px}
+.brand{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:700;letter-spacing:-1px}
+.brand svg{color:var(--teal)}
+.brand span{color:var(--teal);font-weight:400;margin-left:-4px}
+.top .row{gap:24px;font-size:14px}
+.top a{text-decoration:none;border-bottom:1px solid var(--line)}
+#scope{color:var(--muted)}
+aside{position:sticky;top:0;z-index:2;background:var(--glass);backdrop-filter:blur(15px);border-block:1px solid var(--line)}
+nav{display:flex;justify-content:space-between;gap:8px}
+nav button{font-weight:500;min-height:44px;padding:0 4px;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0}
+nav button:hover{background:transparent;color:var(--teal)}
+nav button[aria-pressed=true]{color:var(--teal);border-color:currentColor;font-weight:700}
+main{min-width:0;padding-top:24px}
+.tools{gap:8px}
+.tools select{padding-right:24px}
+#view{background:var(--deep);color:var(--paper);border-color:var(--deep)}
+#view:hover{background:var(--teal)}
+.fixed:empty{display:none}
+#caption{max-width:92ch;margin:8px 0 20px;color:var(--muted);text-wrap:pretty}
+#stats,.plots,.notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#stats{background:var(--deep);color:var(--paper);padding:16px 0}
+.stat{position:relative;padding:0 clamp(16px,2vw,32px);border-left:1px solid var(--teal);container-type:inline-size}
+.stat:first-child{border:0}
+small,footer,.fixed{font-size:14px;color:var(--muted)}
+.stat strong{display:block;font:500 clamp(26px,2.7vw,40px)/1.3 var(--sans);letter-spacing:-.04em;margin:4px 0}
+.stat small{display:block;color:var(--pale)}
+.stat small:first-child{color:var(--paper);font-weight:600}
+.spark{position:absolute;width:34%;height:28px;bottom:2px;right:9%;color:var(--mint)}
+@container (max-width:176px){.spark{position:static;display:block;width:100%;margin-top:4px}}
+@container (max-width:142px){.stat strong{font-size:21px}}
+.box{min-width:0}
+.plots{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);margin:24px 0}
+.plots article{display:flex;flex-direction:column;gap:4px}
+.plots article:first-child{padding-right:3vw}
+.plots article+article{padding-left:3vw;border-left:1px solid var(--line)}
+.chart{width:100%;display:block;overflow:visible;margin:auto 0}
+.chart text{fill:var(--muted);font:12px var(--sans)}
+.chart .extreme{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.chart circle:hover{r:5}
+.bar{margin:auto 0 0;padding-top:8px}
+.bar .row{font-size:14px;line-height:1.25;gap:4px}
+.bar b{font-weight:600}
+.track{background:var(--mist);margin-top:8px}
+.track div{height:10px}
+.keys{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.keys i{display:inline-block;width:17px;height:3px;margin:0 8px 4px 0}
+.detail,#engineering{border-top:1px solid var(--ink);padding-top:24px;margin-top:32px}
+.detail button{color:var(--teal)}
+.scroll{overflow:auto;margin-top:16px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+th{background:var(--mist);font-weight:600}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+tbody tr:hover{background:var(--mist)}
+.warn{background:var(--warn)}.fail{background:var(--fail)}
+.pager{margin:24px 0}
+#engineering,#sources{scroll-margin-top:64px}
+.notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:20px 0}
+.notes p,footer{font-size:14px;color:var(--muted);margin:8px 0}
+footer{padding:8px 0 32px}
+dialog{padding:0;width:96vw;max-width:96vw;max-height:96dvh;background:var(--paper);color:inherit;border:0}
+dialog::backdrop{background:var(--shade)}
+html:has(dialog[open]){overflow-y:clip}
+dialog[open]{height:96dvh;display:flex;flex-direction:column}
+.viewer-tools{padding:12px 16px;gap:8px}.viewer-tools .row{gap:4px}.viewer-tools button{padding:8px 12px}
+#pane{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+#large{display:block;margin:auto;max-width:none}#viewerNote{padding:8px 16px}
 #mobile{display:none}
-@media(max-width:1100px){aside{padding:15px 4px}nav button{padding:11px 5px}nav svg{width:16px}}
-@media(max-width:420px){.stat strong{font-size:19px}.tools button,.tools select{padding:10px}.top .row{gap:6px}}
-@media(max-width:1100px){.shell{grid-template-columns:174px minmax(0,1fr);gap:18px;padding:24px 2vw 0}.stat{padding:13px}.box{padding:15px}.plots{grid-template-columns:1fr 1fr}nav button{font-size:14px;gap:7px}.stat small{font-size:13px}}
-@media(max-width:920px){.sky svg{opacity:.35} .shell{display:block;padding:18px 4vw 0}aside{display:none}#mobile{display:block;width:100%;margin-bottom:20px;padding:12px}.top{min-height:62px;padding:0 4vw}.brand{font-size:19px}.top .row{gap:8px}.top a{font-size:13px}.tools{gap:6px}.notes{grid-template-columns:1fr}.notes article{border-left:3px solid #88c4bc;padding-left:13px}}
-@media(max-width:690px){.chart text{font-size:16px}#stats{grid-template-columns:1fr 1fr;gap:9px}.plots{grid-template-columns:1fr;gap:10px}.stat{padding:13px}.heading{gap:12px}.tools{justify-content:space-between;width:100%}.top a:first-child{display:none}#caption{font-size:15px;margin-bottom:16px}h1{font-size:30px}
-table,tbody,td,tr{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{padding:8px 0;border-top:1px solid var(--line)}td{border:0;display:flex;justify-content:space-between;gap:12px;padding:3px 4px;overflow-wrap:anywhere}td:before{content:attr(data-label);text-align:left;color:var(--muted);font-size:13px}td:first-child{justify-content:flex-start;font-size:16px;color:var(--teal);padding-bottom:5px}td:first-child:before{display:none}.pager small{display:none}.titlebar{padding:8px}.titlebar .row{justify-content:space-between;width:100%}.titlebar button{padding:7px 9px}#viewerNote{font-size:13px}.brand svg{width:27px}}
+@media(max-width:1100px){nav button{font-size:13px}.plots{grid-template-columns:1.45fr 1fr}.chart text{font-size:14px}}
+@media(max-width:960px){aside{display:none}#mobile{display:block;width:100%;padding:12px;margin-bottom:24px;background:var(--mist)}main{padding-top:12px}.plots{grid-template-columns:1fr 1fr}.notes{grid-template-columns:1fr;gap:12px}.stat{padding:0 12px}.stat small{font-size:13px}.top .row{gap:12px}}
+@media(max-width:760px){
+.top{padding:16px 0;gap:4px}.top .row{font-size:13px;gap:8px;justify-content:space-between;width:100%}
+.brand{font-size:23px}
+#stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.stat{padding:16px}.stat:nth-child(odd){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--teal)}
+.plots{grid-template-columns:1fr;gap:24px;margin:24px 0}.plots article:first-child,.plots article+article{padding:0;border:0}
+.heading{gap:16px}.tools{width:100%}#caption{font-size:15px;margin-bottom:16px}
+h1{font-size:36px}h2{font-size:25px}.chart text{font-size:15px}
+table,tbody,td,tr{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{padding:8px 0;border-top:1px solid var(--line)}td{border:0;display:flex;justify-content:space-between;gap:12px;padding:4px 4px;overflow-wrap:anywhere}td:before{content:attr(data-label);text-align:left;color:var(--muted);font-size:13px}td:first-child{justify-content:flex-start;font-size:16px;color:var(--teal);padding-bottom:4px}td:first-child:before{display:none}.pager small{display:none}.viewer-tools{padding:8px}.viewer-tools .row{justify-content:space-between;width:100%}.viewer-tools button{padding:8px 4px;min-width:32px}#viewerNote{font-size:13px}.brand svg{width:27px}}
 .static-report{max-width:1140px;margin:0 auto;padding:24px 4vw}
-.static-report h1{margin-bottom:12px}.static-report p{margin:10px 0}
-.static-report img{width:100%;height:auto;display:block;margin:14px auto}
+.static-report h1{margin-bottom:12px}.static-report p{margin:8px 0}
+.static-report img{width:100%;height:auto;display:block;margin:16px auto}
 .static-report article{margin:24px 0;scroll-margin-top:12px}
 .static-report .links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-.links a{background:#123643;border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--teal)}
+.links a{background:var(--mist);border:1px solid var(--line);border-radius:7px;padding:8px 12px;color:var(--teal)}
 body:not(.ready) .shell,body:not(.ready) header .row,.ready .static-report{display:none}
 </style></head>
-<body><div class="sky" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
-<defs><linearGradient id="tide"><stop stop-color="#7c92ff" stop-opacity=".38"/><stop offset=".48" stop-color="#71d5ed" stop-opacity=".04"/><stop offset="1" stop-color="#73ffdc" stop-opacity=".48"/></linearGradient></defs>
-<g id="waves" stroke="url(#tide)" stroke-width=".8"></g></svg></div><header><div class="top"><div class="brand"><svg width="35" height="33" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 18H9L15 5L21 27L27 14H35" stroke="#77e0cb" fill="none" stroke-width="3.6" stroke-linejoin="round"/></svg>EnergyFlow <span>DE</span></div>
-<div class="row"><a href="#engineering">How it works</a><a href="#sources">Data sources</a></div></div></header>
+<body><header><div class="top"><div class="brand"><svg width="35" height="33" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 18H9L15 5L21 27L27 14H35" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linejoin="round"/></svg>EnergyFlow <span>DE</span></div>
+<div class="row"><span id="scope"></span><a href="#engineering">How it works</a><a href="#sources">Data sources</a></div></div></header>
 <div class="static-report" id="reports">
-<div class="kicker">Germany / 2020–2025</div>
-<h1>German electricity market</h1>
+
+<h1>German electricity market, 2020 to 2025</h1>
 <p>Read the nine reports below. For interactive charts, year filters and CSV downloads, open <b>EnergyFlow-DE.html</b> in a browser with JavaScript enabled.</p>
 __STATIC_REPORTS__
 <footer>Electricity © Bundesnetzagentur | SMARD.de. Weather by Open-Meteo, including modified Copernicus Climate Change Service information (ECMWF ERA5). EnergyFlow DE aligned intervals, converted units and calculated summaries under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 </div>
-<div class="shell"><aside><h2>Dashboards</h2><nav id="tabs" aria-label="Dashboard"></nav><p>German electricity market<br>2020–2025<br>52,608 delivery hours</p></aside>
+<div class="shell"><aside><nav id="tabs" aria-label="Dashboard"></nav></aside>
 <main id="dashboard"><select id="mobile" aria-label="Dashboard"></select>
-<div class="heading"><div><div class="kicker" id="scope"></div><h1 id="heading" tabindex="-1"></h1></div>
-<div class="tools"><select id="year" aria-label="Delivery year"></select><span class="fixed" id="period"></span><button id="view">View Power BI ↗</button></div></div>
+<div class="heading"><div><h1 id="heading" tabindex="-1"></h1></div>
+<div class="tools"><select id="year" aria-label="Delivery year"></select><span class="fixed" id="period"></span><button id="view">View Power BI</button></div></div>
 <p id="caption" aria-live="polite"></p><div id="stats"></div><div class="plots" id="plots"></div><div id="details"></div>
-<div class="pager"><button id="prev">← Previous</button><small id="count"></small><button id="next">Next dashboard →</button></div>
+<div class="pager"><button id="prev">Previous</button><small id="count"></small><button id="next">Next dashboard</button></div>
 <section id="engineering"><h2>How the reports work</h2><div class="notes">
 <article><h3>Delivery time</h3><p>Python checks each series against the German delivery calendar. UTC keys keep both occurrences of the autumn clock change distinct.</p></article>
 <article><h3>Market value</h3><p>PostgreSQL matches each quarter of output to its day-ahead price. On 1 October 2025 the DE-LU market switched from hourly to 15-minute products.</p></article>
 <article><h3>Reporting</h3><p>Power Automate runs the quality checks before replacing Excel, PDF and Power BI inputs. This offline explorer uses a snapshot of the SQL results.</p></article></div></section>
-<footer id="sources">Electricity © <a href="https://www.smard.de/en/datennutzung">Bundesnetzagentur | SMARD.de</a>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>, including modified Copernicus Climate Change Service information (ECMWF ERA5). EnergyFlow DE aligned intervals, converted units and calculated summaries under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+<footer id="sources"><p>German electricity market, 2020 to 2025. The reports cover 52,608 delivery hours.</p>Electricity © <a href="https://www.smard.de/en/datennutzung">Bundesnetzagentur | SMARD.de</a>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>, including modified Copernicus Climate Change Service information (ECMWF ERA5). EnergyFlow DE aligned intervals, converted units and calculated summaries under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 </main></div>
-<dialog id="zoom" aria-labelledby="viewerTitle"><div class="titlebar"><strong id="viewerTitle"></strong><div class="row"><button id="back" aria-label="Previous image">←</button><button id="forward" aria-label="Next image">→</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button><button id="close">Close</button></div></div>
-<div id="pane" tabindex="0"><img id="large" alt=""></div><small id="viewerNote">Original Power BI export, all years. Use + to enlarge, then scroll or swipe. Close to explore the data tables.</small></dialog>
+<dialog id="zoom" aria-labelledby="viewerTitle"><div class="viewer-tools"><strong id="viewerTitle"></strong><div class="row"><button id="back" aria-label="Previous image">Prev</button><button id="forward" aria-label="Next image">Next</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button><button id="close">Close</button></div></div>
+<div id="pane" tabindex="0"><img id="large" alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></div><small id="viewerNote">Original Power BI export, all years. Use + to enlarge, then scroll or swipe. Close to explore the data tables.</small></dialog>
 <script>
 const data=__VALUES__, pages=__PAGES__;
 const images=Array.from(document.querySelectorAll('#reports img'),img=>img.src);
@@ -108,10 +148,7 @@ const db=__REPORTS__;
 const el=id=>document.getElementById(id),num=(v,d=2)=>v===''||v==null?'—':Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const month='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const names=['Overview','Generation mix','Demand','Wholesale prices','Renewable value','Weather','Cross-border trade','Nuclear exit','Data quality'];
-const palette=['#73efd0','#ffb77a','#b7a5ff'];
-el('waves').innerHTML=Array.from({length:38},(_,i)=>
- '<path d="M-40 '+(485+i*10)+' C355 '+(920-i*5)+' 735 '+(200+i*13)+' 1090 '+(270+i*3)+' S1370 '+(40+i*6)+' 1500 '+(85+i*9)+'"/>'
-).join('');
+const palette=['var(--teal)','var(--orange)','var(--blue)'];
 const clean=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const title=s=>s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 let current=0,imageIndex=0,zoom=1;
@@ -120,7 +157,7 @@ function stats(...items){
 }
 function table(heading,labels,rows,note=''){
  const section=document.createElement('section');section.className='box detail';
- section.innerHTML='<div class="row"><h2>'+heading+'</h2><button>Download CSV ↓</button></div>'+(note?'<small>'+note+'</small>':'')+'<div class="scroll"><table aria-label="'+heading+'"><thead><tr>'+labels.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-label="'+labels[i]+'" class="'+(v==='warn'||v==='fail'?v:'')+'">'+clean(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ section.innerHTML='<div class="row"><h2>'+heading+'</h2><button>Download CSV</button></div>'+(note?'<small>'+note+'</small>':'')+'<div class="scroll"><table aria-label="'+heading+'"><thead><tr>'+labels.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-label="'+labels[i]+'" class="'+(v==='warn'||v==='fail'?v:'')+'">'+clean(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  section.querySelector('button').onclick=()=>{
  const csv=[labels,...rows].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='EnergyFlow-'+heading.replaceAll(' ','-')+(current<7?'-'+el('year').value:'')+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
@@ -133,19 +170,30 @@ function plot(heading,note,body){
 function bars(heading,note,rows,d=2,max=Math.max(...rows.map(r=>+r[1]),0.001)){
  plot(heading,note,rows.map(([label,v,color])=>'<div class="bar"><div class="row"><span>'+clean(label)+'</span><b>'+num(v,d)+'</b></div><div class="track"><div style="width:'+100*v/max+'%;background-color:'+(color||palette[0])+'"></div></div></div>').join(''));
 }
+const wide=matchMedia('(min-width:1101px)');
+wide.addEventListener('change',()=>render());
 function lines(heading,note,series){
  const all=series.flatMap(x=>x[1]).map(Number),lo=Math.min(0,...all),hi=Math.max(1,...all),step=Math.ceil((hi-lo)/4),top=lo+step*4;
- const X=i=>42+i*38,Y=v=>18+(top-v)*178/(4*step);
- let s='<svg class="chart" role="img" aria-label="'+heading+'" viewBox="0 0 482 230" font-size="14"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#55f2cd" stop-opacity=".33"/><stop offset="1" stop-color="#55f2cd" stop-opacity=".01"/></linearGradient></defs>';
+ const spacing=wide.matches?52:38,end=42+11*spacing;
+ const X=i=>42+i*spacing,Y=v=>18+(top-v)*178/(4*step);
+ let s='<svg class="chart" role="img" aria-label="'+heading+'" viewBox="0 -8 '+(end+32)+' 240" font-size="14"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--teal)" stop-opacity=".33"/><stop offset="1" stop-color="var(--teal)" stop-opacity=".01"/></linearGradient></defs>';
  for(let k=0;k<=4;k++){
- const v=top-step*k,y=Y(v);s+='<path d="M42 '+y+'H460" stroke="#c1dfff30" stroke-dasharray="4 5"/><text x="35" y="'+(y+4)+'" text-anchor="end">'+num(v,0)+'</text>';
+ const v=top-step*k,y=Y(v);s+='<path d="M42 '+y+'H'+end+'" stroke="var(--line)" stroke-dasharray="4 5"/><text x="35" y="'+(y+4)+'" text-anchor="end">'+num(v,0)+'</text>';
  }
  month.forEach((m,i)=>s+='<text x="'+X(i)+'" y="221" text-anchor="middle">'+m+'</text>');
  series.forEach(([label,vs],j)=>{
  const path=vs.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');
- if(series.length===1)s+='<path d="'+path+' L460 196H42Z" fill="url(#area)"/>';
- s+='<path d="'+path+'" stroke="'+palette[j]+'" stroke-width="3.3" stroke-linejoin="round" fill="none"/>';
- vs.forEach((v,i)=>s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+palette[j]+'" stroke="#113145"><title>'+month[i]+' · '+label+' '+num(v)+'</title></circle>');
+ if(series.length===1)s+='<path d="'+path+' L'+end+' 196H42Z" fill="url(#area)"/>';
+ s+='<path d="'+path+'" stroke="'+palette[j]+'" stroke-width="2.2" stroke-linejoin="round" fill="none"/>';
+ vs.forEach((v,i)=>s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.3" fill="'+palette[j]+'" stroke="var(--paper)"><title>'+month[i]+' / '+label+' '+num(v)+'</title></circle>');
+ if(series.length===1){
+ const high=vs.indexOf(Math.max(...vs)),low=vs.indexOf(Math.min(...vs));
+ for(const i of new Set([high,low])){
+ const anchor=i===0?'start':i===11?'end':'middle';
+ const offset=i===high||Y(vs[i])>181?-10:17;
+ s+='<text class="extreme" text-anchor="'+anchor+'" x="'+X(i)+'" y="'+(Y(vs[i])+offset)+'">'+num(vs[i])+'</text>';
+ }
+ }
  });
  plot(heading,note,s+'</svg><div class="keys">'+series.map(([name],i)=>'<span><i style="background:'+palette[i]+'"></i>'+name+'</span>').join('')+'</div>');
 }
@@ -155,16 +203,16 @@ function render(){
  const renew=['wind_onshore','wind_offshore','photovoltaics','other_renewable','hydropower','biomass'];
  const rate=num(a.renewable_pct)+'%',price='€'+num(a.mean_eur_mwh),hours=num(a.negative_hours);
  const money=['Day-ahead price',price,'€/MWh'],share=['Renewable share',rate,'of generation'],out=['Generation',num(a.generation_twh),'TWh'],load=['Grid load',num(a.grid_load_twh),'TWh'];
- const scope=current<7?y:current===7?'Fixed comparison':'Monitoring history';
- el('heading').textContent=pages[current][0];el('scope').textContent='Germany / '+scope;
- el('year').hidden=current>=7;el('period').textContent=current===7?'2021–2024':current===8?'Run '+db.history.at(-1).id:'';
+ const scope=current<7?y:current===7?'2021 to 2024':'quality history';
+ el('heading').textContent=pages[current][0];el('scope').textContent='Germany, '+scope;
+ el('year').hidden=current>=7;el('period').textContent=current===7?'2021 to 2024':current===8?'Run '+db.history.at(-1).id:'';
  el('count').textContent='Dashboard '+(current+1)+' of 9';el('mobile').value=current;
  [...el('tabs').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===current));
  el('plots').replaceChildren();el('details').replaceChildren();
  const caption=t=>el('caption').textContent=t;
  switch(current){
  case 0:{
- caption('Across '+num(a.hours,0)+' delivery hours, renewable sources supplied '+rate+' of measured electricity generation. Compare monthly output with grid load below.');
+ caption('Renewables supplied '+rate+' of Germany’s measured generation across '+num(a.hours,0)+' delivery hours in '+y+'.');
  stats(out,load,share,money);
  ['generation_gwh','load_gwh','renewable_pct','mean_eur_mwh'].forEach((key,i)=>{
  const values=series(key),min=Math.min(...values),range=Math.max(...values)-min||1;
@@ -172,7 +220,7 @@ function render(){
  el('stats').children[i].insertAdjacentHTML('beforeend','<svg class="spark" viewBox="0 0 88 27" aria-hidden="true"><title>January to December</title><polyline points="'+points+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>');
  });
  lines('Monthly market price','DE-LU day-ahead price in €/MWh',[['Monthly mean',series('mean_eur_mwh')]]);
- bars('Renewable share','Percentage of generation by year',db.annual.map(r=>[r.delivery_year,r.renewable_pct,r===a?palette[0]:'#70a9b5']),2,100);
+ bars('Renewable share','Percentage of generation by year',db.annual.map(r=>[r.delivery_year,r.renewable_pct,r===a?palette[1]:'var(--teal)']),2,100);
  table('Monthly performance',['Month','Output (TWh)','Grid load (TWh)','Renewables (%)','Price (€/MWh)','Negative hours'],m.map((r,i)=>[month[i],num(r.generation_gwh/1000),num(r.load_gwh/1000),num(r.renewable_pct),num(r.mean_eur_mwh),num(r.negative_hours)]));
  table('Six-year comparison',['Year','Output (TWh)','Grid load (TWh)','Renewables (%)','Price (€/MWh)','Negative hours'],db.annual.map(r=>[r.delivery_year,num(r.generation_twh),num(r.grid_load_twh),num(r.renewable_pct),num(r.mean_eur_mwh),num(r.negative_hours)]));break}
  case 1:{
@@ -192,14 +240,14 @@ function render(){
  caption('Prices fell below zero for '+hours+' hours in '+y+'. The calculation sums delivery minutes, including quarter-hour products from October 2025.');
  stats(money,['Negative prices',hours,'hours'],['Volatility',num(a.volatility_eur_mwh),'€/MWh, hourly SD'],['95th percentile',num(a.p95_eur_mwh),'€/MWh']);
  lines('Price and volatility','Monthly values in €/MWh',[['Mean',series('mean_eur_mwh')],['Standard deviation',series('volatility_eur_mwh')]]);
- bars('Time below zero','Delivery hours by year',db.annual.map(r=>[r.delivery_year,r.negative_hours,r===a?palette[1]:'#c5a48a']));
+ bars('Time below zero','Delivery hours by year',db.annual.map(r=>[r.delivery_year,r.negative_hours,r===a?palette[1]:'var(--muted)']));
  table('Wholesale prices',['Month','Mean','Minimum','Maximum','Median','Volatility','Negative hours'],m.map((r,i)=>[month[i],...['mean_eur_mwh','min_hourly_price','max_hourly_price','median_eur_mwh','volatility_eur_mwh','negative_hours'].map(k=>num(r[k]))]),'Hourly price statistics in €/MWh. Volatility is the population standard deviation.');break}
  case 4:{
  const avg=solar.mwh*solar.market_price/1e9,spot=solar.mwh*solar.capture_price/1e9;
  caption('Valuing solar output at the '+y+' market average gives €'+num(avg)+' billion. Using prices at production time gives €'+num(spot)+' billion. Contracts, hedging and subsidies affect actual receipts.');
  stats(money,['Solar capture','€'+num(solar.capture_price),'€/MWh'],['Capture rate',num(solar.capture_rate_pct)+'%','of the market mean'],['Valuation gap','€'+num(avg-spot)+'bn','benchmark less spot value']);
  bars('Capture prices','Production-weighted prices in €/MWh',data[y].map((v,i)=>[['Market average','Solar','Onshore wind','Offshore wind'][i],v,i===1?palette[1]:palette[0]]));
- bars('Solar capture rate','Percentage of market average',Object.keys(data).map(k=>[k,data[k][1]/data[k][0]*100,k===y?palette[0]:'#70a9b5']),2,100);
+ bars('Solar capture rate','Percentage of market average',Object.keys(data).map(k=>[k,data[k][1]/data[k][0]*100,k===y?palette[1]:'var(--teal)']),2,100);
  table('Renewable generation value',['Technology','Output (TWh)','Capture (€/MWh)','Rate (%)','Spread (€/MWh)','Spot value (€m)'],mix.filter(r=>renew.includes(r.technology)).map(r=>[title(r.technology),num(r.mwh/1e6),num(r.capture_price),num(r.capture_rate_pct),num(r.capture_spread_eur_mwh),num(r.mwh*r.capture_price/1e6)]),'Spread compares the capture price with the market mean. Spot value excludes contract adjustments.');break}
  case 5:{
  const mean=k=>m.reduce((s,r)=>s+r[k]*r.hours,0)/a.hours;
@@ -239,20 +287,9 @@ function navigate(i){
 }
 for(const y of Object.keys(data).reverse()) el('year').add(new Option(y,y));
 el('year').onchange=render;
-const icons=[
- 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
- 'M10 3a9 9 0 1 0 11 11H10z M14 2v8h8a9 9 0 0 0-8-8z',
- 'M2 12h5l3-9 4 18 3-9h5',
- 'M3 3v18h18 M6 15l5-6 4 3 6-8',
- 'M4 19Q1 5 21 3Q22 22 6 19 M3 22l12-12',
- 'M6 17a4 4 0 1 1 1-8 6 6 0 0 1 12 2 3 3 0 1 1 0 6z M9 20l-1 2 M15 20l-1 2',
- 'M3 7h18l-4-4 M21 17H3l4 4',
- 'M6 4Q9 11 3 21h18Q15 11 18 4Z M6 14h12',
- 'M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6'
-];
 names.forEach((name,i)=>{
  const btn=document.createElement('button');
- btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>'+name;
+ btn.textContent=name;
  btn.onclick=()=>navigate(i);
  el('tabs').append(btn);
  el('mobile').add(new Option((i+1)+' / '+name,i));
@@ -265,7 +302,7 @@ function resize(factor=1){
  const cx=(pane.scrollLeft+pane.clientWidth/2)/Math.max(1,pane.scrollWidth);
  const cy=(pane.scrollTop+pane.clientHeight/2)/Math.max(1,pane.scrollHeight);
  zoom=factor===1?1:Math.max(1,Math.min(8,zoom*factor));
- const available=dialog.clientHeight-el('viewerNote').offsetHeight-dialog.querySelector('.titlebar').offsetHeight;
+ const available=dialog.clientHeight-el('viewerNote').offsetHeight-dialog.querySelector('.viewer-tools').offsetHeight;
  large.style.width=Math.floor(Math.min(pane.clientWidth,available*(large.naturalWidth/large.naturalHeight||1.735))*zoom)+'px';
  pane.scrollTo(cx*pane.scrollWidth-pane.clientWidth/2,cy*pane.scrollHeight-pane.clientHeight/2);
  el('minus').disabled=zoom<=1;el('plus').disabled=zoom>=8;
