@@ -2,13 +2,15 @@
 
 **German Electricity Market Analytics & Business Intelligence Platform**
 
+**[Open the live dashboards](https://diovalo.github.io/EnergyFlow-DE/)** · [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) · [MIT License](LICENSE)
+
 What was a megawatt-hour of German solar generation worth in 2025? The German–Luxembourg day-ahead market averaged **€89.32/MWh**. Weighting each price by the electricity solar plants produced during that interval gives **€45.96/MWh**. The difference matters when estimating the spot value of a generation portfolio.
 
 EnergyFlow DE connects six years of German electricity and weather data to a PostgreSQL warehouse, nine Power BI dashboards and automated Excel reports. The analysis covers **52,608 delivery hours** from 2020 through 2025.
 
-[Explore the nine dashboards](docs/gallery.md) · [Read the market analysis](docs/findings.md) · [Run the demo](docs/demo.md) · [Set up the project](SETUP.md)
+[Power BI gallery](docs/gallery.md) · [Read the market analysis](docs/findings.md) · [Run the demo](docs/demo.md) · [Set up the project](SETUP.md)
 
-[![Power BI executive overview showing six years of output, demand, renewable share and prices](assets/screenshots/powerbi-1.png)](docs/gallery.md)
+[![Power BI executive overview showing six years of output, demand, renewable share and prices](assets/screenshots/powerbi-1.png)](https://diovalo.github.io/EnergyFlow-DE/)
 
 *Power BI Desktop, all six delivery years. The dashboard shows total output and demand across the selected period.*
 
@@ -52,7 +54,7 @@ flowchart LR
 - **For analysts**, see the [SQL analysis](docs/analytics.md), [Power BI model](docs/powerbi.md), [Excel reporting guide](excel/README.md) and [Power Automate flow](power_automate/README.md).
 - **For developers**, follow the [Windows setup and build sequence](SETUP.md) and [test guide](docs/ci.md). The source package omits local credentials, raw archives and desktop caches.
 
-The [release checklist](docs/release.md) covers packaging and publication decisions. The local suite covers 45 tests, including delivery-time edge cases, report reconciliation and the offline portfolio. Hosted GitHub Actions execution remains unverified. Power Automate runs an attended refresh. Power BI Desktop loads the refreshed files through **Home → Refresh**.
+The [release checklist](docs/release.md) covers packaging and verification. The local suite covers 45 tests, including delivery-time edge cases, report reconciliation and the offline portfolio. [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) runs the portable checks on Windows and Ubuntu, then tests a fresh PostgreSQL instance and the extracted ZIP on Ubuntu. Power Automate runs an attended refresh. Power BI Desktop loads the refreshed files through **Home → Refresh**.
 
 ## Sources and scope
 

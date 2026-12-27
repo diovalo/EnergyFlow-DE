@@ -1,5 +1,7 @@
 # Five-minute EnergyFlow DE demonstration
 
+Start with the [live interactive portfolio](https://diovalo.github.io/EnergyFlow-DE/). The hosted and offline versions use the same self-contained snapshot.
+
 Open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser. It starts on 2025. Choose dashboards in the sidebar or the menu above the title on narrow screens. Choose **Power BI image** for the original all-year export, then close it to use the interactive tables. For the live version, open the refreshed [Power BI project](../powerbi/EnergyFlow.pbip) and the workbook created by [Excel reporting](../excel/README.md). Power BI year slicers are specific to each page.
 
 | Time | Show | Talking point |
@@ -16,7 +18,7 @@ Open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser. It start
 - **Can the figures be reproduced?** Run the [valuation query](findings.md) and compare the unrounded figures with Excel’s Renewables sheet. Capture rate divides the technology price by the time-weighted market price.
 - **How does the pipeline handle daylight saving?** Show [the interval key](warehouse.md). UTC distinguishes the repeated local hour, while Berlin dates group deliveries for reporting.
 - **What happens when an output is locked?** The job stages and verifies the files first, then attempts rollback if a replacement fails. Close Excel before demonstrating a refresh.
-- **What runs in CI?** Show [the workflow](../.github/workflows/ci.yml). Tests with synthetic inputs and a temporary PostgreSQL database run separately from local historical checks. Hosted execution remains unverified.
+- **What runs in CI?** Show [the workflow](../.github/workflows/ci.yml) and [hosted results](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml). Tests with synthetic inputs and a temporary PostgreSQL database run separately from local historical checks.
 
 ## Optional live refresh
 

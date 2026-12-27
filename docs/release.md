@@ -34,11 +34,12 @@ $actual = (Get-FileHash dist/EnergyFlow-source.zip -Algorithm SHA256).Hash
 if ($actual -ne $expected) { throw 'Source archive checksum mismatch' }
 ~~~
 
-## Before public release
+## Public portfolio and future updates
 
 - The original code uses the [MIT License](../LICENSE). Keep the [data attribution terms](../DATA_SOURCES.md) with the underlying observations and derived reports.
 - Review the [Power BI path configuration](powerbi.md) and [attended flow](../power_automate/README.md). Their default working directory is D:\EnergyFlow-DE. The explorer works independently of these desktop applications.
-- At the first authorized push, check both hosted operating systems and the PostgreSQL job. Hosted CI and branch protection are outside the local audit.
+- Review the [hosted checks](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) for the intended commit. The [first hosted run](https://github.com/diovalo/EnergyFlow-DE/actions/runs/52168854465) passed on Windows and Ubuntu, including the PostgreSQL and packaging job.
+- The [public explorer](https://diovalo.github.io/EnergyFlow-DE/) serves only the self-contained HTML from the root of the gh-pages branch. Changes to main do not automatically update the website. For each authorized site update, publish the verified assets/EnergyFlow-DE.html as index.html with an empty .nojekyll, then compare the deployed response with the source file.
 - Preserve the five monitoring warnings in the presentation of run 4. They concern missing trade intervals, incomplete trade hours, nuclear and residual-load repairs, and unusual prices. No quality rule failed. Check the newest run before packaging a later snapshot.
 
 A concise GitHub description is “German electricity market analysis for 2020–2025 using Python, PostgreSQL, Power BI, Excel and Power Automate.” Suggested topics include `energy-markets`, `power-bi`, `postgresql`, `python`, `data-quality` and `business-intelligence`.
