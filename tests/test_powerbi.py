@@ -97,13 +97,26 @@ def test_snapshot_parameter_and_calendar():
         if path.stem == "Calendar":
             assert "Date.FromText" in source
             assert re.search(r"column '?Month'?\s+dataType: dateTime", source)
+        if path.stem == "Market":
+            assert 'if _ = "off_peak" then "Off-peak"' in source
+            assert 'if _ = "peak" then "Peak"' in source
 
 
 def test_month_axes_and_card_units():
-    axes = cards = 0
+    axes = cards = footers = 0
     for path in R.glob("*/visuals/*/visual.json"):
-        visual = read(path)["visual"]
+        definition = read(path)
+        visual = definition["visual"]
         objects = visual.get("objects", {})
+        pos = definition["position"]
+        if visual["visualType"] == "textbox" and pos["y"] >= 750:
+            assert pos["height"] >= 44
+            assert pos["y"] + pos["height"] <= 802
+            footers += 1
+        if "Category" in visual.get("query", {}).get("queryState", {}):
+            for axis_name in ("categoryAxis", "valueAxis"):
+                axis = objects[axis_name][0]["properties"]
+                assert axis["showAxisTitle"]["expr"]["Literal"]["Value"] == "false"
         if visual["visualType"] == "card":
             labels = objects["labels"][0]["properties"]
             assert labels["labelDisplayUnits"]["expr"]["Literal"]["Value"] == "1D"
@@ -112,7 +125,7 @@ def test_month_axes_and_card_units():
             axis = objects["categoryAxis"][0]["properties"]
             assert axis["axisType"]["expr"]["Literal"]["Value"] == "'Scalar'"
             axes += 1
-    assert axes >= 12 and cards >= 36
+    assert axes >= 12 and cards >= 36 and footers >= 9
 
 
 def test_filtered_rankings_and_incomplete_trade():

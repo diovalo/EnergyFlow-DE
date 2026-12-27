@@ -28,7 +28,6 @@ table 'Calendar'
 			let
 			    Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {"\", "/"}) & "\Calendar.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
 			    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",delivery_year::text as ""Year"",to_char(delivery_date,'YYYY-MM') as ""Month"" from dw.dim_date"]) else Local,
-			    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Year", type text}, {"Month", type text}}, "en-US"),
-			    Monthly = Table.TransformColumns(Typed, {{"Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}})
+			    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Year", type text}, {"Month", type text}}, "en-US")
 			in
-			    Monthly
+			    Table.TransformColumns(Typed, {{"Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}})

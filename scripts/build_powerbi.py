@@ -239,17 +239,16 @@ def definitions():
                 body[-1] += (
                     "\n\t\tformatString: MMM yyyy\n\n\t\tannotation UnderlyingDateTimeDataType = Date"
                 )
-        month_step = (
-            ',\n    Monthly = Table.TransformColumns(Typed, {{"Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}})'
-            if t == "Calendar"
-            else ""
-        )
+        display_transform = {
+            "Calendar": 'Table.TransformColumns(Typed, {{"Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}})',
+            "Market": 'Table.TransformColumns(Typed, {{"Band", each if _ = "off_peak" then "Off-peak" else if _ = "peak" then "Peak" else _, type text}})',
+        }.get(t, "Typed")
         code = f'''let
     Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {{"\\", "/"}}) & "\\{t}.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
     Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="{sql.replace('"', '""')}"]) else Local,
-    Typed = Table.TransformColumnTypes(Source, {{{", ".join(types)}}}, "en-US"){month_step}
+    Typed = Table.TransformColumnTypes(Source, {{{", ".join(types)}}}, "en-US")
 in
-    {"Monthly" if month_step else "Typed"}'''
+    {display_transform}'''
         body.append(
             f"\n\tpartition '{t}' = m\n\t\tmode: import\n\t\tsource =\n"
             + "\n".join("\t\t\t" + l for l in code.splitlines())
@@ -463,10 +462,15 @@ def report():
                             }
                         ]
                     }
-            if roles and roles.get("Category") == ["Calendar.Month"]:
+            if roles and "Category" in roles:
+                # Chart headings and legends already identify the metrics and units.
+                category = {"showAxisTitle": lit(False)}
+                if roles["Category"] == ["Calendar.Month"]:
+                    category["axisType"] = lit("Scalar")
                 objects = {
                     **(objects or {}),
-                    "categoryAxis": props(axisType=lit("Scalar")),
+                    "categoryAxis": props(**category),
+                    "valueAxis": props(showAxisTitle=lit(False)),
                 }
             if objects:
                 v["objects"] = objects
@@ -571,8 +575,8 @@ def report():
             x, y, w, h = [
                 (24, 222, 826, 284),
                 (864, 222, 552, 284),
-                (24, 520, 690, 245),
-                (728, 520, 688, 245),
+                (24, 520, 690, 230),
+                (728, 520, 688, 230),
             ][j]
             visual(
                 8 + j,
@@ -592,9 +596,9 @@ def report():
         text(
             12,
             24,
-            773,
+            756,
             1392,
-            32,
+            46,
             notes.get(
                 i,
                 "DE   /   DE–LU      •      German delivery time      •      Bundesnetzagentur | SMARD.de     +     Open-Meteo   /   ERA5      •      2020–2025",
@@ -678,10 +682,10 @@ def report():
                 "L",
                 T,
                 ["Mean price", "Price prior year"],
-                "Price and prior year  /  €/MWh",
+                "Monthly mean price vs prior year  /  €/MWh",
             ),
             ("C", Y, ["Negative hours"], "Negative price duration  /  hours"),
-            ("L", H, ["Mean price"], "Intraday price profile  /  €/MWh"),
+            ("L", H, ["Mean price"], "Mean price by delivery hour  /  €/MWh"),
             ("C", T, ["Price volatility"], "Monthly volatility  /  €/MWh"),
         ],
     )
@@ -738,7 +742,7 @@ def report():
                 ["Import TWh", "Export TWh"],
                 "Trade by partner  /  TWh",
             ),
-            ("C", "Flows.Year", ["Coverage"], "Reported quarter-hours"),
+            ("C", "Flows.Year", ["Coverage"], "Share of reported quarter-hours"),
             ("C", "Flows.Year", ["Import TWh", "Export TWh"], "Observed flows  /  TWh"),
             ("B", "Flows.Country", ["Net TWh"], "Net exports  /  TWh"),
         ],

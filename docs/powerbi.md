@@ -4,7 +4,7 @@ Open [EnergyFlow.pbip](../powerbi/EnergyFlow.pbip) in Power BI Desktop. Keep the
 
 ## Open the released snapshot
 
-1. Download the [project source](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-source.zip) and [snapshot ZIP](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip). Extract both. Keep the report, model and PBIP file together inside the source folder.
+1. Download the [latest project source](https://github.com/diovalo/EnergyFlow-DE/archive/refs/heads/main.zip) and [snapshot ZIP](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip). Extract both. Keep the report, model and PBIP file together inside the source folder.
 2. Before opening the project, set the value of `SnapshotFolder` in [expressions.tmdl](../powerbi/EnergyFlow.SemanticModel/definition/expressions.tmdl) to the absolute folder containing the seven extracted CSVs. Use single backslashes and leave `UseWarehouse` set to false. The default points to the development export folder.
 3. Open `powerbi/EnergyFlow.pbip` in Power BI Desktop. You can also change the folder in **Transform data → Edit parameters**. Choose **Home → Refresh** and wait for all seven tables. Neither PostgreSQL nor Python is required for this import.
 4. Clear the overview year filter. Expect 2,844.00 TWh generation and 2,861.96 TWh grid load. On Renewable value, the solar capture price is €80.28/MWh across six years and €45.96/MWh for 2025 alone.

@@ -145,4 +145,4 @@ table 'Market'
 			    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",lpad(delivery_hour::text,2,'0') as ""Hour"",band as ""Band"",generation_mwh as ""Generation"",renewable_mwh as ""Renewable"",grid_load_mwh as ""Demand"",residual_load_mwh as ""Residual"",price_eur_mwh as ""Price"",negative_price_minutes as ""Negative"",sample_mean_temperature_2m_c as ""Temperature"",sample_mean_wind_100m_m_s as ""Wind"",sample_mean_solar_w_m2 as ""Solar"" from analytics.hours"]) else Local,
 			    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Hour", type text}, {"Band", type text}, {"Generation", type number}, {"Renewable", type number}, {"Demand", type number}, {"Residual", type number}, {"Price", type number}, {"Negative", type number}, {"Temperature", type number}, {"Wind", type number}, {"Solar", type number}}, "en-US")
 			in
-			    Typed
+			    Table.TransformColumns(Typed, {{"Band", each if _ = "off_peak" then "Off-peak" else if _ = "peak" then "Peak" else _, type text}})
