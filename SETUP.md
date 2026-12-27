@@ -1,5 +1,9 @@
 # EnergyFlow DE implementation guide
 
+[Excel workbook](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow.xlsx) · [2025 management PDF](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-2025.pdf) · [Power BI snapshots](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip)
+
+[Open the Power BI snapshot without a database](docs/powerbi.md#open-the-released-snapshot).
+
 German electricity market analytics for 2020–2025. Local extraction and transformation produce validated Parquet datasets. PostgreSQL stores the dimensional warehouse and hourly reporting views.
 
 ## First setup on Windows

@@ -1,74 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "17a48df622c25089acf7",
   "position": {
     "x": 728,
     "y": 520,
-    "z": 11000,
-    "height": 245,
     "width": 688,
+    "height": 245,
+    "z": 11000,
     "tabOrder": 11000
   },
   "visual": {
     "visualType": "clusteredBarChart",
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Flows"
-                    }
-                  },
-                  "Property": "Country"
-                }
-              },
-              "queryRef": "Flows.Country",
-              "nativeQueryRef": "Country",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Flows"
-                    }
-                  },
-                  "Property": "Net TWh"
-                }
-              },
-              "queryRef": "Flows.Net TWh",
-              "nativeQueryRef": "Net TWh"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Flows"
-                  }
-                },
-                "Property": "Net TWh"
-              }
-            },
-            "direction": "Descending"
-          }
-        ]
-      }
-    },
     "visualContainerObjects": {
       "background": [
         {
@@ -185,6 +127,63 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flows"
+                    }
+                  },
+                  "Property": "Country"
+                }
+              },
+              "queryRef": "Flows.Country",
+              "nativeQueryRef": "Country"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flows"
+                    }
+                  },
+                  "Property": "Net TWh"
+                }
+              },
+              "queryRef": "Flows.Net TWh",
+              "nativeQueryRef": "Net TWh"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Flows"
+                  }
+                },
+                "Property": "Net TWh"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    }
   }
 }

@@ -2,14 +2,14 @@
 
 Start with the [live interactive portfolio](https://diovalo.github.io/EnergyFlow-DE/). The hosted and offline versions use the same self-contained snapshot.
 
-Open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser. It starts on 2025. Choose dashboards in the sidebar or the menu above the title on narrow screens. Choose **Power BI image** for the original all-year export, then close it to use the interactive tables. For the live version, open the refreshed [Power BI project](../powerbi/EnergyFlow.pbip) and the workbook created by [Excel reporting](../excel/README.md). Power BI year slicers are specific to each page.
+Open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser. It starts on 2025. Choose dashboards in the top navigation or the menu above the title on narrow screens. Choose **View Power BI** for the original all-year export, then close it to use the interactive tables. For the live version, open the refreshed [Power BI project](../powerbi/EnergyFlow.pbip) and the workbook created by [Excel reporting](../excel/README.md). Power BI year slicers are specific to each page.
 
 | Time | Show | Talking point |
 |---|---|---|
 | 0:00–0:40 | Executive overview | “The six-year price average is €104.25/MWh. Would that price describe the electricity a solar generator actually produced?” |
 | 0:40–1:40 | Renewable value, 2025 | “The market averaged €89.32/MWh in 2025. Weighting each interval by solar production gives €45.96/MWh. The same calculation gives €85.53/MWh for offshore wind.” |
 | 1:40–2:25 | Wholesale prices | “Negative prices lasted 574 hours and 45 minutes. I sum negative delivery minutes because the last quarter of 2025 uses 15-minute products.” |
-| 2:25–3:10 | Cross-border trade | “All years combined leave the balance blank. Select 2025 in Desktop. All partners reported, so the report can show net exports of −21.92 TWh.” |
+| 2:25–3:10 | Cross-border trade | “The all-year card shows incomplete data because some partner intervals are missing. Select 2025 in Desktop. All partners reported, so the report can show net exports of −21.92 TWh.” |
 | 3:10–4:00 | Data quality | “Run 4 completed with five warnings and no failures. Repairs remain visible. A failed rule prevents the report files from being replaced.” |
 | 4:00–5:00 | Excel and the architecture diagram | “Changing the gold cell updates the annual views. Python checks the workbook against PostgreSQL for every year. Power Automate starts the reporting job, then an analyst refreshes the Power BI model.” |
 

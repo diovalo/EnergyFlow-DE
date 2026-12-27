@@ -1,4 +1,4 @@
-table History
+table 'History'
 	lineageTag: 2f960791-4d96-5e42-87fb-d2b65c2c0829
 
 	measure 'Latest complete' = CALCULATE(MAX('History'[Complete]),LASTNONBLANK('History'[Run],1))
@@ -17,43 +17,42 @@ table History
 		formatString: 0
 		lineageTag: afa19405-977c-57f4-8275-2748d741212e
 
-	column Run
+	column 'Run'
 		dataType: string
 		lineageTag: 7ba35e03-eca1-5a37-9723-920465325bb3
 		summarizeBy: none
 		sourceColumn: Run
 
-	column Complete
+	column 'Complete'
 		dataType: double
 		lineageTag: d8c4b8ad-f858-554e-bdf3-b8c4f95f6b09
 		summarizeBy: none
 		sourceColumn: Complete
 
-	column Consistent
+	column 'Consistent'
 		dataType: double
 		lineageTag: 8c836f65-bdd4-5d23-98ae-3c6b144db9a9
 		summarizeBy: none
 		sourceColumn: Consistent
 
-	column Warnings
+	column 'Warnings'
 		dataType: double
 		lineageTag: d4859ecb-4e33-5a58-9a6d-01c2475cb3d3
 		summarizeBy: none
 		sourceColumn: Warnings
 
-	column Failures
+	column 'Failures'
 		dataType: double
 		lineageTag: e8c9b167-d482-5dda-a203-b5489fe75850
 		summarizeBy: none
 		sourceColumn: Failures
 
-	partition History = m
+	partition 'History' = m
 		mode: import
 		source =
-				let
-				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\History.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
-				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select lpad(id::text,4,'0') as ""Run"",completeness_pct as ""Complete"",consistency_pct as ""Consistent"",warnings as ""Warnings"",failures as ""Failures"" from quality.history where status in ('pass','warn','fail')"]) else Local,
-				    Typed = Table.TransformColumnTypes(Source, {{"Run", type text}, {"Complete", type number}, {"Consistent", type number}, {"Warnings", type number}, {"Failures", type number}}, "en-US")
-				in
-				    Typed
-
+			let
+			    Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {"\", "/"}) & "\History.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+			    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select lpad(id::text,4,'0') as ""Run"",completeness_pct as ""Complete"",consistency_pct as ""Consistent"",warnings as ""Warnings"",failures as ""Failures"" from quality.history where status in ('pass','warn','fail')"]) else Local,
+			    Typed = Table.TransformColumnTypes(Source, {{"Run", type text}, {"Complete", type number}, {"Consistent", type number}, {"Warnings", type number}, {"Failures", type number}}, "en-US")
+			in
+			    Typed

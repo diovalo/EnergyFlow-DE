@@ -1,4 +1,4 @@
-table Closure
+table 'Closure'
 	lineageTag: 9c91d046-8af2-5a6f-ad97-8ccf3d53d372
 
 	measure 'Window nuclear' = AVERAGE(Closure[Nuclear])
@@ -13,37 +13,36 @@ table Closure
 		formatString: #,0.00
 		lineageTag: c0c68dc9-fb42-51a5-bc56-f730997da2e5
 
-	column Period
+	column 'Period'
 		dataType: string
 		lineageTag: 08d1df14-d3cc-5f3c-a986-63a615ccdb5f
 		summarizeBy: none
 		sourceColumn: Period
 
-	column Nuclear
+	column 'Nuclear'
 		dataType: double
 		lineageTag: fc78db0b-1350-5da4-b050-b1eaa30ef1b1
 		summarizeBy: none
 		sourceColumn: Nuclear
 
-	column Green
+	column 'Green'
 		dataType: double
 		lineageTag: 7206ba08-d5d3-56e0-910e-3a1b978e07df
 		summarizeBy: none
 		sourceColumn: Green
 
-	column Price
+	column 'Price'
 		dataType: double
 		lineageTag: 94c4432f-a20f-527f-80ed-b90590a93625
 		summarizeBy: none
 		sourceColumn: Price
 
-	partition Closure = m
+	partition 'Closure' = m
 		mode: import
 		source =
-				let
-				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Closure.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
-				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select case period when 'before' then '1 Before' else '2 After' end as ""Period"",nuclear_twh as ""Nuclear"",renewable_pct as ""Green"",mean_price as ""Price"" from analytics.phaseout"]) else Local,
-				    Typed = Table.TransformColumnTypes(Source, {{"Period", type text}, {"Nuclear", type number}, {"Green", type number}, {"Price", type number}}, "en-US")
-				in
-				    Typed
-
+			let
+			    Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {"\", "/"}) & "\Closure.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+			    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select case period when 'before' then '1 Before' else '2 After' end as ""Period"",nuclear_twh as ""Nuclear"",renewable_pct as ""Green"",mean_price as ""Price"" from analytics.phaseout"]) else Local,
+			    Typed = Table.TransformColumnTypes(Source, {{"Period", type text}, {"Nuclear", type number}, {"Green", type number}, {"Price", type number}}, "en-US")
+			in
+			    Typed

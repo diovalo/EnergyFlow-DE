@@ -114,6 +114,28 @@ for k, e in {
     "Net TWh": "IF([Coverage]=1,SUM(Flows[Balance])/1000)",
 }.items():
     measure("Flows", k, e, "0.00%" if k == "Coverage" else "#,0.00")
+measure(
+    "Supply",
+    "Solar capture price",
+    'CALCULATE([Capture price], Supply[Technology]="Photovoltaics")',
+)
+measure(
+    "Supply",
+    "Renewable capture price",
+    'CALCULATE([Capture price], KEEPFILTERS(Supply[Class]="Renewable"))',
+)
+measure(
+    "Supply",
+    "Renewable capture rate",
+    "DIVIDE([Renewable capture price],[Mean price])",
+    "0.0%",
+)
+measure(
+    "Flows",
+    "Net balance card",
+    'IF(ISBLANK([Net TWh]), "Incomplete data", FORMAT([Net TWh], "#,0.00"))',
+    None,
+)
 for k in ["Nuclear", "Green", "Price"]:
     measure("Closure", "Window " + k.lower(), f"AVERAGE(Closure[{k}])")
 measure("Checks", "Check count", "COUNTROWS(Checks)", "0")
@@ -162,7 +184,8 @@ def model():
     )
     write(
         M / "expressions.tmdl",
-        'expression UseWarehouse = false meta [IsParameterQuery=true, Type="Logical", IsParameterQueryRequired=true]',
+        'expression UseWarehouse = false meta [IsParameterQuery=true, Type="Logical", IsParameterQueryRequired=true]\n\n'
+        r'expression SnapshotFolder = "D:\EnergyFlow-DE\data\processed\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
     )
     write(
         M / "relationships.tmdl",
@@ -171,10 +194,10 @@ def model():
             for t in ("Market", "Supply")
         ),
     )
-    snapshots(True)
+    definitions()
 
 
-def snapshots(build=False, destination=DATA):
+def snapshots(destination=DATA):
     destination.mkdir(exist_ok=True, parents=True)
     with connect() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
@@ -186,37 +209,52 @@ def snapshots(build=False, destination=DATA):
             ):
                 for block in stream:
                     file.write(block)
-            if not build:
-                continue
-            body = [f"table '{t}'", f"\tlineageTag: {uid(t + 'table')}"]
-            for name, (home, expr, fmt) in measures.items():
-                if home == t:
-                    body.append(
-                        f"\n\tmeasure '{name}' = {expr}\n\t\tformatString: {fmt}\n\t\tlineageTag: {uid('m' + name)}"
-                    )
-            types = []
-            for field in spec.split():
-                col, _, kind = field.partition(":")
-                typ, mtype = {
-                    "": ("string", "text"),
-                    "n": ("double", "number"),
-                    "d": ("dateTime", "date"),
-                }[kind]
-                types.append('{"' + col + '", type ' + mtype + "}")
+
+
+def definitions():
+    for t, (spec, sql) in queries.items():
+        body = [f"table '{t}'", f"\tlineageTag: {uid(t + 'table')}"]
+        for name, (home, expr, fmt) in measures.items():
+            if home == t:
                 body.append(
-                    f"\n\tcolumn '{col}'\n\t\tdataType: {typ}\n\t\tlineageTag: {uid(t + col)}\n\t\tsummarizeBy: none\n\t\tsourceColumn: {col}"
+                    f"\n\tmeasure '{name}' = {expr}"
+                    + (f"\n\t\tformatString: {fmt}" if fmt else "")
+                    + f"\n\t\tlineageTag: {uid('m' + name)}"
                 )
-            code = f'''let
-    Local = Table.PromoteHeaders(Csv.Document(File.Contents("{path}"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
-    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="{sql.replace('"', '""')}"]) else Local,
-    Typed = Table.TransformColumnTypes(Source, {{{", ".join(types)}}}, "en-US")
-in
-    Typed'''
+        types = []
+        for field in spec.split():
+            col, _, kind = field.partition(":")
+            typ, mtype = {
+                "": ("string", "text"),
+                "n": ("double", "number"),
+                "d": ("dateTime", "date"),
+            }[kind]
+            if t == "Calendar" and col == "Month":
+                typ = "dateTime"
+            types.append('{"' + col + '", type ' + mtype + "}")
             body.append(
-                f"\n\tpartition '{t}' = m\n\t\tmode: import\n\t\tsource =\n"
-                + "\n".join("\t\t\t" + l for l in code.splitlines())
+                f"\n\tcolumn '{col}'\n\t\tdataType: {typ}\n\t\tlineageTag: {uid(t + col)}\n\t\tsummarizeBy: none\n\t\tsourceColumn: {col}"
             )
-            write(M / "tables" / (t + ".tmdl"), "\n".join(body))
+            if t == "Calendar" and col == "Month":
+                body[-1] += (
+                    "\n\t\tformatString: MMM yyyy\n\n\t\tannotation UnderlyingDateTimeDataType = Date"
+                )
+        month_step = (
+            ',\n    Monthly = Table.TransformColumns(Typed, {{"Month", each Date.FromText(_ & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date}})'
+            if t == "Calendar"
+            else ""
+        )
+        code = f'''let
+    Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {{"\\", "/"}}) & "\\{t}.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="{sql.replace('"', '""')}"]) else Local,
+    Typed = Table.TransformColumnTypes(Source, {{{", ".join(types)}}}, "en-US"){month_step}
+in
+    {"Monthly" if month_step else "Typed"}'''
+        body.append(
+            f"\n\tpartition '{t}' = m\n\t\tmode: import\n\t\tsource =\n"
+            + "\n".join("\t\t\t" + l for l in code.splitlines())
+        )
+        write(M / "tables" / (t + ".tmdl"), "\n".join(body))
 
 
 def lit(x):
@@ -425,6 +463,11 @@ def report():
                             }
                         ]
                     }
+            if roles and roles.get("Category") == ["Calendar.Month"]:
+                objects = {
+                    **(objects or {}),
+                    "categoryAxis": props(axisType=lit("Scalar")),
+                }
             if objects:
                 v["objects"] = objects
             js(
@@ -486,7 +529,7 @@ def report():
                     {"Values": [n]},
                     {
                         "categoryLabels": props(show=lit(False)),
-                        "labels": props(fontSize=lit(17), displayUnits=lit(1)),
+                        "labels": props(fontSize=lit(17), labelDisplayUnits=lit(1)),
                     },
                 )
             return
@@ -518,9 +561,9 @@ def report():
                 {
                     "categoryLabels": props(show=lit(False)),
                     "labels": props(
-                        fontSize=lit(27),
+                        fontSize=lit(20 if n == "Net balance card" else 27),
                         color=color(teal if j != 2 else navy),
-                        displayUnits=lit(1),
+                        labelDisplayUnits=lit(1),
                     ),
                 },
             )
@@ -562,7 +605,7 @@ def report():
         )
 
     notes = {
-        7: "Observed volumes only.   Net balance is blank when partner coverage is incomplete.     •     Commercial trade, SMARD.de",
+        7: "Observed volumes only.   Net exports require complete partner coverage.     •     Commercial trade, SMARD.de",
         8: "Windows run from 16 April to 15 April around the 2023 closure.    •    Descriptive comparison only.    •    SMARD.de",
         9: "Warnings include known gaps, flagged repairs and unusual price days.    •    Completeness is a composite score.",
         11: "Delivery year detail     •     Return using the report tabs below.",
@@ -646,12 +689,12 @@ def report():
         5,
         "Renewable value",
         Y,
-        [share, sol, wind, price],
+        [share, ("Solar capture price", "Solar capture · €/MWh"), wind, price],
         [
             ("L", T, ["Renewable share"], "Renewable generation share"),
-            ("B", G, ["Capture rate"], "Capture rate by technology"),
+            ("B", G, ["Renewable capture rate"], "Capture rate by technology"),
             ("C", Y, ["Solar TWh", "Wind TWh"], "Renewable production  /  TWh"),
-            ("B", G, ["Capture price"], "Output-weighted price  /  €/MWh"),
+            ("B", G, ["Renewable capture price"], "Output-weighted price  /  €/MWh"),
         ],
     )
     page(
@@ -678,12 +721,12 @@ def report():
         [
             (k, v)
             for k, v in zip(
-                ["Import TWh", "Export TWh", "Coverage", "Net TWh"],
+                ["Import TWh", "Export TWh", "Coverage", "Net balance card"],
                 [
                     "Imports · TWh",
                     "Exports · TWh",
                     "Partner coverage",
-                    "Complete net · TWh",
+                    "Net exports · TWh",
                 ],
                 strict=True,
             )
@@ -771,8 +814,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Overwrite generated Power BI definitions as well as snapshots",
     )
+    snapshots()
     if parser.parse_args().rebuild:
         model()
         report()
-    else:
-        snapshots()

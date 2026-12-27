@@ -8,6 +8,8 @@ What was a megawatt-hour of German solar generation worth in 2025? The German–
 
 EnergyFlow DE connects six years of German electricity and weather data to a PostgreSQL warehouse, nine Power BI dashboards and automated Excel reports. The analysis covers **52,608 delivery hours** from 2020 through 2025.
 
+[Excel workbook](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow.xlsx) · [2025 management PDF](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-2025.pdf) · [Power BI snapshots](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip)
+
 [Power BI gallery](docs/gallery.md) · [Read the market analysis](docs/findings.md) · [Run the demo](docs/demo.md) · [Set up the project](SETUP.md)
 
 [![Power BI executive overview showing six years of output, demand, renewable share and prices](assets/screenshots/powerbi-1.png)](https://diovalo.github.io/EnergyFlow-DE/)
@@ -50,11 +52,12 @@ flowchart LR
 
 ## Explore or reproduce
 
-- **Without desktop software**, download [the offline portfolio](assets/EnergyFlow-DE.html) and open it in a browser. Choose from nine dashboards, change delivery years, and download the tables as CSV. Renewable value compares solar and wind capture prices. Power BI image opens the original static exports. GitHub displays the HTML source in its file viewer.
+- **Without desktop software**, download [the offline portfolio](assets/EnergyFlow-DE.html) and open it in a browser. Choose from nine dashboards, change delivery years, and download the tables as CSV. Renewable value compares solar and wind capture prices. **View Power BI** opens the original static exports. GitHub displays the HTML source in its file viewer.
+- **For Power BI Desktop**, [use the seven CSVs](docs/powerbi.md#open-the-released-snapshot) to explore the nine report pages and 39 DAX measures without a local database.
 - **For analysts**, see the [SQL analysis](docs/analytics.md), [Power BI model](docs/powerbi.md), [Excel reporting guide](excel/README.md) and [Power Automate flow](power_automate/README.md).
 - **For developers**, follow the [Windows setup and build sequence](SETUP.md) and [test guide](docs/ci.md). The source package omits local credentials, raw archives and desktop caches.
 
-The [release checklist](docs/release.md) covers packaging and verification. The local suite covers 45 tests, including delivery-time edge cases, report reconciliation and the offline portfolio. [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) runs the portable checks on Windows and Ubuntu, then tests a fresh PostgreSQL instance and the extracted ZIP on Ubuntu. Power Automate runs an attended refresh. Power BI Desktop loads the refreshed files through **Home → Refresh**.
+The [release checklist](docs/release.md) covers packaging and verification. The local suite covers 48 tests, including delivery-time edge cases, report reconciliation and the offline portfolio. [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) runs the portable checks on Windows and Ubuntu, then tests a fresh PostgreSQL instance and the extracted ZIP on Ubuntu. Power Automate runs an attended refresh. Power BI Desktop loads the refreshed files through **Home → Refresh**.
 
 ## Sources and scope
 

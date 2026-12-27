@@ -84,7 +84,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Observed volumes only.   Net balance is blank when partner coverage is incomplete.     •     Commercial trade, SMARD.de",
+                    "value": "Observed volumes only.   Net exports require complete partner coverage.     •     Commercial trade, SMARD.de",
                     "textStyle": {
                       "fontSize": "10pt",
                       "fontFamily": "Segoe UI Semibold",

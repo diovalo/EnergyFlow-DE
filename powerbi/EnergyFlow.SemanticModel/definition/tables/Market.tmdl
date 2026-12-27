@@ -1,4 +1,4 @@
-table Market
+table 'Market'
 	lineageTag: 7a777b63-284e-540d-bb16-c2b198cbb1d9
 
 	measure 'Generation TWh' = SUM(Market[Generation])/1000000
@@ -65,88 +65,84 @@ table Market
 		formatString: #,0.00
 		lineageTag: bae0a0df-c5f1-5222-8301-e9ddaa043c5e
 
-	column Day
+	column 'Day'
 		dataType: dateTime
-		formatString: Long Date
 		lineageTag: 14bd977d-69b3-5510-b19b-d3394a0a85ef
 		summarizeBy: none
 		sourceColumn: Day
 
-		annotation UnderlyingDateTimeDataType = Date
-
-	column Hour
+	column 'Hour'
 		dataType: string
 		lineageTag: 1aa175a4-7481-574e-88cb-afb39e8a0d22
 		summarizeBy: none
 		sourceColumn: Hour
 
-	column Band
+	column 'Band'
 		dataType: string
 		lineageTag: ee8cc8e6-e619-5889-85d5-6f62841243cf
 		summarizeBy: none
 		sourceColumn: Band
 
-	column Generation
+	column 'Generation'
 		dataType: double
 		lineageTag: 9f0e5153-fb76-53b6-8856-593ad4a5135b
 		summarizeBy: none
 		sourceColumn: Generation
 
-	column Renewable
+	column 'Renewable'
 		dataType: double
 		lineageTag: 3d0b6d51-7a31-5105-a40a-26b1b6839354
 		summarizeBy: none
 		sourceColumn: Renewable
 
-	column Demand
+	column 'Demand'
 		dataType: double
 		lineageTag: e3ae1731-c97e-5f17-9b2b-13e7c0adfabd
 		summarizeBy: none
 		sourceColumn: Demand
 
-	column Residual
+	column 'Residual'
 		dataType: double
 		lineageTag: 742f31fb-9426-5fc9-a574-69fa87e77441
 		summarizeBy: none
 		sourceColumn: Residual
 
-	column Price
+	column 'Price'
 		dataType: double
 		lineageTag: b73b75a9-88c4-542a-87a7-d97e8f1787eb
 		summarizeBy: none
 		sourceColumn: Price
 
-	column Negative
+	column 'Negative'
 		dataType: double
 		lineageTag: c267340d-8a1d-5be0-9e2a-c34d4f509c58
 		summarizeBy: none
 		sourceColumn: Negative
 
-	column Temperature
+	column 'Temperature'
 		dataType: double
 		lineageTag: 0cb33d45-cc6c-5d4f-833b-be8f3847cccc
 		summarizeBy: none
 		sourceColumn: Temperature
 
-	column Wind
+	column 'Wind'
 		dataType: double
 		lineageTag: f54abe8e-f8b8-555d-adc3-962f459eb595
 		summarizeBy: none
 		sourceColumn: Wind
 
-	column Solar
+	column 'Solar'
 		dataType: double
 		lineageTag: 9057416d-f90b-5c75-b311-83daad322aa9
 		summarizeBy: none
 		sourceColumn: Solar
 
-	partition Market = m
+	partition 'Market' = m
 		mode: import
 		source =
-				let
-				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Market.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
-				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",lpad(delivery_hour::text,2,'0') as ""Hour"",band as ""Band"",generation_mwh as ""Generation"",renewable_mwh as ""Renewable"",grid_load_mwh as ""Demand"",residual_load_mwh as ""Residual"",price_eur_mwh as ""Price"",negative_price_minutes as ""Negative"",sample_mean_temperature_2m_c as ""Temperature"",sample_mean_wind_100m_m_s as ""Wind"",sample_mean_solar_w_m2 as ""Solar"" from analytics.hours"]) else Local,
-				    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Hour", type text}, {"Band", type text}, {"Generation", type number}, {"Renewable", type number}, {"Demand", type number}, {"Residual", type number}, {"Price", type number}, {"Negative", type number}, {"Temperature", type number}, {"Wind", type number}, {"Solar", type number}}, "en-US")
-				in
-				    Typed
-
+			let
+			    Local = Table.PromoteHeaders(Csv.Document(File.Contents(Text.TrimEnd(SnapshotFolder, {"\", "/"}) & "\Market.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+			    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",lpad(delivery_hour::text,2,'0') as ""Hour"",band as ""Band"",generation_mwh as ""Generation"",renewable_mwh as ""Renewable"",grid_load_mwh as ""Demand"",residual_load_mwh as ""Residual"",price_eur_mwh as ""Price"",negative_price_minutes as ""Negative"",sample_mean_temperature_2m_c as ""Temperature"",sample_mean_wind_100m_m_s as ""Wind"",sample_mean_solar_w_m2 as ""Solar"" from analytics.hours"]) else Local,
+			    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Hour", type text}, {"Band", type text}, {"Generation", type number}, {"Renewable", type number}, {"Demand", type number}, {"Residual", type number}, {"Price", type number}, {"Negative", type number}, {"Temperature", type number}, {"Wind", type number}, {"Solar", type number}}, "en-US")
+			in
+			    Typed

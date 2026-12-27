@@ -1,74 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "8f3a1b505db85fab9725",
   "position": {
     "x": 864,
     "y": 222,
-    "z": 9000,
-    "height": 284,
     "width": 552,
+    "height": 284,
+    "z": 9000,
     "tabOrder": 9000
   },
   "visual": {
     "visualType": "clusteredBarChart",
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Supply"
-                    }
-                  },
-                  "Property": "Technology"
-                }
-              },
-              "queryRef": "Supply.Technology",
-              "nativeQueryRef": "Technology",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Supply"
-                    }
-                  },
-                  "Property": "Capture rate"
-                }
-              },
-              "queryRef": "Supply.Capture rate",
-              "nativeQueryRef": "Capture rate"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Supply"
-                  }
-                },
-                "Property": "Capture rate"
-              }
-            },
-            "direction": "Descending"
-          }
-        ]
-      }
-    },
     "visualContainerObjects": {
       "background": [
         {
@@ -185,6 +127,63 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supply"
+                    }
+                  },
+                  "Property": "Technology"
+                }
+              },
+              "queryRef": "Supply.Technology",
+              "nativeQueryRef": "Technology"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supply"
+                    }
+                  },
+                  "Property": "Renewable capture rate"
+                }
+              },
+              "queryRef": "Supply.Renewable capture rate",
+              "nativeQueryRef": "Renewable capture rate"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Supply"
+                  }
+                },
+                "Property": "Renewable capture rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    }
   }
 }

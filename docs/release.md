@@ -1,8 +1,12 @@
-# EnergyFlow DE 0.1.0 release candidate
+# EnergyFlow DE 0.1.0 release
 
-This local source package covers German electricity delivery years 2020–2025. Extract the ZIP, open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser and follow the [five-minute demo](demo.md). See the [setup guide](../SETUP.md) to reproduce the pipeline.
+[Excel workbook](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow.xlsx) · [2025 management PDF](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-2025.pdf) · [Power BI snapshots](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip)
 
-| Included | Rebuilt locally |
+The [source archive](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-source.zip) and [SHA-256 checksums](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/SHA256SUMS.txt) accompany these downloads. The workbook omits printer settings and PivotTable refresh identities. The seven CSVs are a frozen export for [Power BI Desktop](powerbi.md#open-the-released-snapshot). The downloads use the [project data attribution](../DATA_SOURCES.md).
+
+This source package covers German electricity delivery years 2020–2025. Extract the ZIP, open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser and follow the [five-minute demo](demo.md). See the [setup guide](../SETUP.md) to reproduce the pipeline.
+
+| Included | Outside the source archive |
 |---|---|
 | Source code, SQL migrations and Docker Compose configuration | PostgreSQL data volume and local credentials |
 | Excel template and reporting automation | Generated workbook and management PDF |

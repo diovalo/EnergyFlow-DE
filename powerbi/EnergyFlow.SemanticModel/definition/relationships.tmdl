@@ -1,8 +1,7 @@
 relationship a177f172-1eb9-569a-ad6c-d9f3513e4060
 	fromColumn: Market.Day
-	toColumn: Calendar.Day
+	toColumn: 'Calendar'.Day
 
 relationship e8faac10-9ff4-5510-b587-7fa0d20dc81b
 	fromColumn: Supply.Day
-	toColumn: Calendar.Day
-
+	toColumn: 'Calendar'.Day

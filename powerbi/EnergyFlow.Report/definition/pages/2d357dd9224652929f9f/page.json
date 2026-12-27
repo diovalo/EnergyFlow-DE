@@ -32,10 +32,10 @@
     ]
   },
   "visibility": "HiddenInViewMode",
+  "type": "Tooltip",
   "pageBinding": {
     "name": "076aff25c64d5ff7bec0",
     "type": "Tooltip",
     "parameters": []
-  },
-  "type": "Tooltip"
+  }
 }

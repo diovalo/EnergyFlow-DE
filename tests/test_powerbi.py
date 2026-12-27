@@ -84,3 +84,62 @@ def test_drillthrough_and_tooltip():
         for binding in objects.get("visualTooltip", []):
             linked.append(binding["properties"]["section"]["expr"]["Literal"]["Value"])
     assert set(linked) == {"'" + tip["name"] + "'"}
+
+
+def test_snapshot_parameter_and_calendar():
+    parameters = (M / "expressions.tmdl").read_text(encoding="utf-8-sig")
+    assert "expression SnapshotFolder =" in parameters
+    assert "expression UseWarehouse = false" in parameters
+    for path in (M / "tables").glob("*.tmdl"):
+        source = path.read_text(encoding="utf-8-sig")
+        assert "File.Contents(Text.TrimEnd(SnapshotFolder" in source
+        assert f"{path.stem}.csv" in source
+        if path.stem == "Calendar":
+            assert "Date.FromText" in source
+            assert re.search(r"column '?Month'?\s+dataType: dateTime", source)
+
+
+def test_month_axes_and_card_units():
+    axes = cards = 0
+    for path in R.glob("*/visuals/*/visual.json"):
+        visual = read(path)["visual"]
+        objects = visual.get("objects", {})
+        if visual["visualType"] == "card":
+            labels = objects["labels"][0]["properties"]
+            assert labels["labelDisplayUnits"]["expr"]["Literal"]["Value"] == "1D"
+            cards += 1
+        if "Calendar.Month" in json.dumps(visual.get("query", {})):
+            axis = objects["categoryAxis"][0]["properties"]
+            assert axis["axisType"]["expr"]["Literal"]["Value"] == "'Scalar'"
+            axes += 1
+    assert axes >= 12 and cards >= 36
+
+
+def test_filtered_rankings_and_incomplete_trade():
+    pages = read(R / "pages.json")["pageOrder"]
+
+    def measures_on(page):
+        return {
+            entry["field"]["Measure"]["Property"]
+            for path in (R / pages[page - 1] / "visuals").glob("*/visual.json")
+            for role in read(path)["visual"]
+            .get("query", {})
+            .get("queryState", {})
+            .values()
+            for entry in role["projections"]
+            if "Measure" in entry["field"]
+        }
+
+    ranking = measures_on(5)
+    assert {
+        "Renewable capture rate",
+        "Renewable capture price",
+        "Solar capture price",
+    } <= ranking
+    assert not ranking.intersection({"Capture rate", "Capture price"})
+    assert {"Net balance card", "Net TWh"} <= measures_on(7)
+    supply = (M / "tables/Supply.tmdl").read_text(encoding="utf-8-sig")
+    assert 'KEEPFILTERS(Supply[Class]="Renewable")' in supply
+    flows = (M / "tables/Flows.tmdl").read_text(encoding="utf-8-sig")
+    assert 'IF(ISBLANK([Net TWh]), "Incomplete data"' in flows
+    assert "IF([Coverage]=1,SUM(Flows[Balance])/1000)" in flows

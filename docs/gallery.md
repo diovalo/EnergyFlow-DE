@@ -1,6 +1,6 @@
 # Power BI dashboard gallery
 
-These nine images come from the Power BI Desktop PDF export with all years selected. Open an image for a larger view. The captions include year-specific findings from [SQL analytics](analytics.md). In Desktop, filters apply to the current page. Scroll within visuals to see additional categories and months.
+These nine images come from the Power BI Desktop PDF export with all years selected. Open an image for a larger view. The captions include year-specific findings from [SQL analytics](analytics.md). In Desktop, filters apply to the current page. The monthly charts span all six years. Some category lists scroll in Desktop.
 
 ## 1. Executive overview
 
@@ -28,7 +28,7 @@ Negative prices lasted 574 hours and 45 minutes in 2025. June alone accounted fo
 
 ## 5. Renewable value
 
-In 2025, solar captured 51.45% of the market price and offshore wind captured 95.76%. The calculation weights prices by each technology’s generation.
+The all-year solar capture price was €80.28/MWh. In 2025 it was €45.96/MWh. That year, solar captured 51.45% of the market price and offshore wind captured 95.76%. The calculation weights prices by each technology’s generation.
 
 [![Renewable value dashboard](../assets/screenshots/powerbi-5.png)](../assets/screenshots/powerbi-5.png)
 
@@ -40,7 +40,7 @@ Across 2025 hours, wind speed and wind generation had a correlation of 0.94. Wea
 
 ## 7. Cross-border trade
 
-The six-year balance is blank because some intervals are missing. With complete coverage in 2025, imports exceeded exports by 21.92 TWh.
+The six-year card shows “Incomplete data” because some intervals are missing. With complete coverage in 2025, imports exceeded exports by 21.92 TWh.
 
 [![Cross-border trade dashboard](../assets/screenshots/powerbi-7.png)](../assets/screenshots/powerbi-7.png)
 

@@ -1,5 +1,9 @@
 # Excel management reports
 
+[Excel workbook](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow.xlsx) · [2025 management PDF](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-2025.pdf) · [Power BI snapshots](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip)
+
+[Open the Power BI snapshot without a database](../docs/powerbi.md#open-the-released-snapshot).
+
 Choose 2020 through 2025 in the gold cell on Executive (B6). The workbook and PDF follow the nine Power BI topics in order. Monthly remains a tenth page for detailed comparisons.
 
 | Page | Scope |
