@@ -1,0 +1,152 @@
+table Market
+	lineageTag: 7a777b63-284e-540d-bb16-c2b198cbb1d9
+
+	measure 'Generation TWh' = SUM(Market[Generation])/1000000
+		formatString: #,0.00
+		lineageTag: fa96d1e6-a423-5492-9b0d-20250d20aab4
+
+	measure 'Demand TWh' = SUM(Market[Demand])/1000000
+		formatString: #,0.00
+		lineageTag: ba51da53-1fd9-5d1d-a754-ef85f8b479f3
+
+	measure 'Renewable share' = DIVIDE(SUM(Market[Renewable]),SUM(Market[Generation]))
+		formatString: 0.0%
+		lineageTag: 40bbc9e7-7574-5907-a558-a66c46355a75
+
+	measure 'Mean price' = AVERAGE(Market[Price])
+		formatString: #,0.00
+		lineageTag: 7884b6d5-aabc-51b0-a445-c33e9e17a496
+
+	measure 'Peak GW' = MAX(Market[Demand])/1000
+		formatString: #,0.00
+		lineageTag: ddedd4e7-fda0-59ae-b12d-2c6a95978cc8
+
+	measure 'Load GW' = AVERAGE(Market[Demand])/1000
+		formatString: #,0.00
+		lineageTag: a5c678d6-4fad-552f-ad38-73227cf56d1a
+
+	measure 'Residual GW' = AVERAGE(Market[Residual])/1000
+		formatString: #,0.00
+		lineageTag: e5026d0d-75d9-59fd-b09f-9c1372f248d3
+
+	measure 'Negative hours' = SUM(Market[Negative])/60
+		formatString: #,0.00
+		lineageTag: 63c96590-c04e-5572-b38c-9b0a7609135a
+
+	measure 'Price volatility' = STDEV.P(Market[Price])
+		formatString: #,0.00
+		lineageTag: 06043dbd-a9dc-5fc4-ada7-47ba0bdeb845
+
+	measure 'Highest price' = MAX(Market[Price])
+		formatString: #,0.00
+		lineageTag: dc8f127b-7cf5-5a85-957a-058becdc4449
+
+	measure 'Price prior year' = CALCULATE([Mean price],DATEADD('Calendar'[Day],-1,YEAR))
+		formatString: #,0.00
+		lineageTag: c9a5790c-2a00-5d60-9d8e-797b1c8f8937
+
+	measure 'Price change' = [Mean price]-[Price prior year]
+		formatString: #,0.00
+		lineageTag: 03fe2eda-10a7-5121-a0f5-e4956a30ecc5
+
+	measure 'Price 30 days' = CALCULATE([Mean price],DATESINPERIOD('Calendar'[Day],MAX('Calendar'[Day]),-30,DAY))
+		formatString: #,0.00
+		lineageTag: 9c4cfccf-8c98-58b9-ac56-beac6ef460de
+
+	measure 'Mean temperature' = AVERAGE(Market[Temperature])
+		formatString: #,0.00
+		lineageTag: f536d088-f73d-5883-841e-a4c439f81e21
+
+	measure 'Mean solar' = AVERAGE(Market[Solar])
+		formatString: #,0.00
+		lineageTag: 2e8df9ca-58b0-55b9-a6cd-88d21ff3e7cb
+
+	measure 'Mean wind' = AVERAGE(Market[Wind])
+		formatString: #,0.00
+		lineageTag: bae0a0df-c5f1-5222-8301-e9ddaa043c5e
+
+	column Day
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 14bd977d-69b3-5510-b19b-d3394a0a85ef
+		summarizeBy: none
+		sourceColumn: Day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hour
+		dataType: string
+		lineageTag: 1aa175a4-7481-574e-88cb-afb39e8a0d22
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column Band
+		dataType: string
+		lineageTag: ee8cc8e6-e619-5889-85d5-6f62841243cf
+		summarizeBy: none
+		sourceColumn: Band
+
+	column Generation
+		dataType: double
+		lineageTag: 9f0e5153-fb76-53b6-8856-593ad4a5135b
+		summarizeBy: none
+		sourceColumn: Generation
+
+	column Renewable
+		dataType: double
+		lineageTag: 3d0b6d51-7a31-5105-a40a-26b1b6839354
+		summarizeBy: none
+		sourceColumn: Renewable
+
+	column Demand
+		dataType: double
+		lineageTag: e3ae1731-c97e-5f17-9b2b-13e7c0adfabd
+		summarizeBy: none
+		sourceColumn: Demand
+
+	column Residual
+		dataType: double
+		lineageTag: 742f31fb-9426-5fc9-a574-69fa87e77441
+		summarizeBy: none
+		sourceColumn: Residual
+
+	column Price
+		dataType: double
+		lineageTag: b73b75a9-88c4-542a-87a7-d97e8f1787eb
+		summarizeBy: none
+		sourceColumn: Price
+
+	column Negative
+		dataType: double
+		lineageTag: c267340d-8a1d-5be0-9e2a-c34d4f509c58
+		summarizeBy: none
+		sourceColumn: Negative
+
+	column Temperature
+		dataType: double
+		lineageTag: 0cb33d45-cc6c-5d4f-833b-be8f3847cccc
+		summarizeBy: none
+		sourceColumn: Temperature
+
+	column Wind
+		dataType: double
+		lineageTag: f54abe8e-f8b8-555d-adc3-962f459eb595
+		summarizeBy: none
+		sourceColumn: Wind
+
+	column Solar
+		dataType: double
+		lineageTag: 9057416d-f90b-5c75-b311-83daad322aa9
+		summarizeBy: none
+		sourceColumn: Solar
+
+	partition Market = m
+		mode: import
+		source =
+				let
+				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Market.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",lpad(delivery_hour::text,2,'0') as ""Hour"",band as ""Band"",generation_mwh as ""Generation"",renewable_mwh as ""Renewable"",grid_load_mwh as ""Demand"",residual_load_mwh as ""Residual"",price_eur_mwh as ""Price"",negative_price_minutes as ""Negative"",sample_mean_temperature_2m_c as ""Temperature"",sample_mean_wind_100m_m_s as ""Wind"",sample_mean_solar_w_m2 as ""Solar"" from analytics.hours"]) else Local,
+				    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Hour", type text}, {"Band", type text}, {"Generation", type number}, {"Renewable", type number}, {"Demand", type number}, {"Residual", type number}, {"Price", type number}, {"Negative", type number}, {"Temperature", type number}, {"Wind", type number}, {"Solar", type number}}, "en-US")
+				in
+				    Typed
+

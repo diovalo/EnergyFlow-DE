@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "EnergyFlow"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "61c5e094-a2cb-4787-86ee-04dfff44b6a3"
+  }
+}

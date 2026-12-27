@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Calendar","Market","Supply","Flows","Closure","Checks","History","UseWarehouse"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Calendar
+ref table Market
+ref table Supply
+ref table Flows
+ref table Closure
+ref table Checks
+ref table History
+

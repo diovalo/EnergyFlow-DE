@@ -1,0 +1,44 @@
+# EnergyFlow DE 0.1.0 release candidate
+
+This local source package covers German electricity delivery years 2020–2025. Extract the ZIP, open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser and follow the [five-minute demo](demo.md). See the [setup guide](../SETUP.md) to reproduce the pipeline.
+
+| Included | Rebuilt locally |
+|---|---|
+| Source code, SQL migrations and Docker Compose configuration | PostgreSQL data volume and local credentials |
+| Excel template and reporting automation | Generated workbook and management PDF |
+| Power BI project and nine page images | Desktop model cache and seven CSV import files |
+| Offline explorer with aggregated observations | Downloaded inputs, Parquet partitions and run logs |
+
+## Verify a candidate
+
+Run from the root with the development environment ready. The full historical suite needs a populated local warehouse. The [CI guide](ci.md) covers the subsets available on a clean checkout.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ruff check src scripts tests
+.\.venv\Scripts\python.exe -m ruff format --check src scripts tests
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/ci_postgres.py
+.\.venv\Scripts\python.exe scripts/package_source.py
+~~~
+
+Stop on an error. In a Git working tree the [packager](../scripts/package_source.py) compares the selected files against tracked and non-ignored untracked paths, excluding directory placeholders. Review discrepancies with `git status --short --untracked-files=all`. Update the selection rules only for intentional source additions.
+
+The [audit](../scripts/release_audit.py) checks for duplicate names, unexpected locations, unsafe paths, changed source bytes, personal directory paths and common credential patterns. It reads XML inside the Excel template. Automated checks cannot identify all secrets or inspect pixels. Review screenshot contents, embedded data and author metadata before sharing. Packaging uses working files. Review any staged differences separately.
+
+The packager runs portable tests from the extracted ZIP before replacing the output. Fixed entry timestamps, permissions and ordering enable repeatable builds from identical input bytes on the same toolchain. The neighboring checksum file detects accidental changes.
+
+~~~powershell
+$expected = (Get-Content dist/EnergyFlow-source.zip.sha256 -Raw).Split(' ')[0]
+$actual = (Get-FileHash dist/EnergyFlow-source.zip -Algorithm SHA256).Hash
+if ($actual -ne $expected) { throw 'Source archive checksum mismatch' }
+~~~
+
+## Before public release
+
+- Decide the repository owner, visibility and software licence. The [data attribution terms](../DATA_SOURCES.md) concern source observations. No project code licence has been selected.
+- Review the [Power BI path configuration](powerbi.md) and [attended flow](../power_automate/README.md). Their default working directory is D:\EnergyFlow-DE. The explorer works independently of these desktop applications.
+- At the first authorized push, check both hosted operating systems and the PostgreSQL job. Hosted CI and branch protection are outside the local audit.
+- Preserve the five monitoring warnings in the presentation of run 4. They concern missing trade intervals, incomplete trade hours, nuclear and residual-load repairs, and unusual prices. No quality rule failed. Check the newest run before packaging a later snapshot.
+
+A concise GitHub description is “German electricity market analysis for 2020–2025 using Python, PostgreSQL, Power BI, Excel and Power Automate.” Suggested topics include `energy-markets`, `power-bi`, `postgresql`, `python`, `data-quality` and `business-intelligence`.

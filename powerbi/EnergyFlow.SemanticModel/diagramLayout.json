@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 334.18475118062992,
+            "y": 51.80494909510935
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "36dbd741-164d-5314-b58e-3dcad620f994",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852.36163941535983,
+            "y": 63
+          },
+          "nodeIndex": "Checks",
+          "nodeLineageTag": "99c8d95e-a496-506e-b22e-186b223faaa1",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3616394153598,
+            "y": 51
+          },
+          "nodeIndex": "Closure",
+          "nodeLineageTag": "9c91d046-8af2-5a6f-ad97-8ccf3d53d372",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3616394153598,
+            "y": 25
+          },
+          "nodeIndex": "Flows",
+          "nodeLineageTag": "ec02bb23-a1ee-5a83-8ab3-b01c9735ddd9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3616394153598,
+            "y": 27
+          },
+          "nodeIndex": "History",
+          "nodeLineageTag": "2f960791-4d96-5e42-87fb-d2b65c2c0829",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.36163941536006,
+            "y": -8.8700582724539458
+          },
+          "nodeIndex": "Market",
+          "nodeLineageTag": "7a777b63-284e-540d-bb16-c2b198cbb1d9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -41.129941727546026
+          },
+          "nodeIndex": "Supply",
+          "nodeLineageTag": "4a377893-0242-568c-afdb-08ea4c611758",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

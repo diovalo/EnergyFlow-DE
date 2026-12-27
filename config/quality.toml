@@ -1,0 +1,12 @@
+# Inclusive issue counts. Omitted checks fail on the first issue.
+sample_limit = 10
+stale_after_hours = 168
+price_z = 3.0
+
+[limits]
+trade_missing = [1, 53765]
+trade_incomplete_hours = [1, 7563]
+nuclear_repairs = [1, 67343]
+residual_repairs = [1, 4]
+price_outliers = [1, 2193]
+pipeline_age = [1, 2]

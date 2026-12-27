@@ -1,0 +1,5 @@
+expression UseWarehouse = false meta [IsParameterQuery=true, Type="Logical", IsParameterQueryRequired=true]
+	lineageTag: fe84cb61-29e5-42c3-aa3c-5267f481befd
+
+	annotation PBI_ResultType = Logical
+

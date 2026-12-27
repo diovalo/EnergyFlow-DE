@@ -1,0 +1,45 @@
+table Checks
+	lineageTag: 99c8d95e-a496-506e-b22e-186b223faaa1
+
+	measure 'Check count' = COUNTROWS(Checks)
+		formatString: 0
+		lineageTag: f4de9140-d194-5396-a026-d690570c47d0
+
+	measure 'Issue count' = SUM(Checks[Issues])
+		formatString: #,0
+		lineageTag: 04788b67-0869-539e-a961-3d202629c886
+
+	column Rule
+		dataType: string
+		lineageTag: aa2546f8-2574-572a-aea5-b195367b5ba0
+		summarizeBy: none
+		sourceColumn: Rule
+
+	column Category
+		dataType: string
+		lineageTag: 1f14d0ff-0942-579f-ba34-5dd38c334c72
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Status
+		dataType: string
+		lineageTag: b59affaf-53cf-5a6a-89e1-408ce308d190
+		summarizeBy: none
+		sourceColumn: Status
+
+	column Issues
+		dataType: double
+		lineageTag: 5d2b3473-5ad9-53b1-97b6-c2a5e605df49
+		summarizeBy: none
+		sourceColumn: Issues
+
+	partition Checks = m
+		mode: import
+		source =
+				let
+				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Checks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select replace(rule,'_',' ') as ""Rule"",category as ""Category"",status as ""Status"",issues as ""Issues"" from quality.latest"]) else Local,
+				    Typed = Table.TransformColumnTypes(Source, {{"Rule", type text}, {"Category", type text}, {"Status", type text}, {"Issues", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.xlsx binary
+*.pdf binary
+*.zip binary
+*.robin text eol=crlf

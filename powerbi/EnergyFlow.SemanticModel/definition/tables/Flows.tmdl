@@ -1,0 +1,71 @@
+table Flows
+	lineageTag: ec02bb23-a1ee-5a83-8ab3-b01c9735ddd9
+
+	measure 'Export TWh' = SUM(Flows[Exports])/1000
+		formatString: #,0.00
+		lineageTag: 5bdfaea5-d1d1-5285-8bfe-e196dff2edca
+
+	measure 'Import TWh' = SUM(Flows[Imports])/1000
+		formatString: #,0.00
+		lineageTag: 3cc49e9b-ab68-51a1-a338-afb2158ad75f
+
+	measure Coverage = DIVIDE(SUM(Flows[Observed]),SUM(Flows[Expected]))
+		formatString: 0.00%
+		lineageTag: 0e187236-c53f-57ea-ac22-37ffe137373a
+
+	measure 'Net TWh' = IF([Coverage]=1,SUM(Flows[Balance])/1000)
+		formatString: #,0.00
+		lineageTag: c8e2676f-cd6a-5522-bb13-4e427aa9ab49
+
+	column Year
+		dataType: string
+		lineageTag: e1c61d10-83cb-5f47-8e4a-2da81a725782
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Country
+		dataType: string
+		lineageTag: bba49363-b2d8-534e-bb5e-16a49579e127
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Exports
+		dataType: double
+		lineageTag: 6f9fe4d6-69c4-5235-aa11-29dd580139e2
+		summarizeBy: none
+		sourceColumn: Exports
+
+	column Imports
+		dataType: double
+		lineageTag: 9469e5d8-a0ce-5bad-9f4c-8b80342d9cbf
+		summarizeBy: none
+		sourceColumn: Imports
+
+	column Balance
+		dataType: double
+		lineageTag: 74f5cb8c-465b-58fb-8c22-f22ee68e347a
+		summarizeBy: none
+		sourceColumn: Balance
+
+	column Observed
+		dataType: double
+		lineageTag: 8d04c437-8d54-568b-a715-cab6adb6a7dc
+		summarizeBy: none
+		sourceColumn: Observed
+
+	column Expected
+		dataType: double
+		lineageTag: 8e713bbf-6984-5dbb-8a3d-1b82789d152f
+		summarizeBy: none
+		sourceColumn: Expected
+
+	partition Flows = m
+		mode: import
+		source =
+				let
+				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Flows.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_year::text as ""Year"",country as ""Country"",observed_exports_gwh as ""Exports"",observed_imports_gwh as ""Imports"",net_export_gwh as ""Balance"",observed_quarters as ""Observed"",quarters as ""Expected"" from analytics.exchange"]) else Local,
+				    Typed = Table.TransformColumnTypes(Source, {{"Year", type text}, {"Country", type text}, {"Exports", type number}, {"Imports", type number}, {"Balance", type number}, {"Observed", type number}, {"Expected", type number}}, "en-US")
+				in
+				    Typed
+

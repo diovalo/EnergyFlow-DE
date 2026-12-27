@@ -1,0 +1,20 @@
+{
+  "name": "Nord",
+  "dataColors": [
+    "#007E78",
+    "#EC873D",
+    "#4578C6",
+    "#AA5587",
+    "#8EB54E",
+    "#615FB3",
+    "#30B5C8",
+    "#EEB637",
+    "#5C6B7D",
+    "#A65B39",
+    "#78BE9D",
+    "#315481"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#122D42",
+  "tableAccent": "#007E78"
+}

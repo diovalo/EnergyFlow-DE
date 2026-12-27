@@ -1,0 +1,34 @@
+table Calendar
+	lineageTag: 36dbd741-164d-5314-b58e-3dcad620f994
+
+	column Day
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4f115642-fd77-5eb8-8c43-ab053171c054
+		summarizeBy: none
+		sourceColumn: Day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: string
+		lineageTag: d6ba605d-8e1d-545b-8ff8-90365c1bdb85
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Month
+		dataType: string
+		lineageTag: d4b87377-4d48-5c85-8e83-ca612d8e7b19
+		summarizeBy: none
+		sourceColumn: Month
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Calendar.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select delivery_date as ""Day"",delivery_year::text as ""Year"",to_char(delivery_date,'YYYY-MM') as ""Month"" from dw.dim_date"]) else Local,
+				    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Year", type text}, {"Month", type text}}, "en-US")
+				in
+				    Typed
+

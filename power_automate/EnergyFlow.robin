@@ -1,0 +1,10 @@
+SET ProjectRoot TO $'''D:\\EnergyFlow-DE'''
+Scripting.RunDOSCommand.RunDOSCommand DOSCommandOrApplication: $'''.venv\\Scripts\\python.exe scripts\\refresh_reports.py --year 2025''' WorkingDirectory: ProjectRoot StandardOutput=> ReportStatus StandardError=> Diagnostics ExitCode=> ResultCode
+IF ResultCode <> 0 THEN
+    Display.ShowMessageDialog.ShowMessage Title: $'''EnergyFlow DE | Refresh stopped''' Message: $'''%ReportStatus%
+Review logs\\automation and verify that Docker is running and the report files are closed.''' ButtonPressed=> Acknowledged
+    FlowControl.ThrowCustomError CustomErrorCode: $'''EnergyFlowRefreshFailed''' CustomErrorMessage: $'''Refresh returned code %ResultCode%.'''
+END
+Display.ShowMessageDialog.ShowMessage Title: $'''EnergyFlow DE | Reporting complete''' Message: $'''%ReportStatus%
+Open the Power BI project and choose Home > Refresh to load the updated snapshots.''' ButtonPressed=> Acknowledged
+

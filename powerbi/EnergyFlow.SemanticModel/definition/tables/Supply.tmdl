@@ -1,0 +1,70 @@
+table Supply
+	lineageTag: 4a377893-0242-568c-afdb-08ea4c611758
+
+	measure 'Output TWh' = SUM(Supply[Output])/1000000
+		formatString: #,0.00
+		lineageTag: 48e5da42-1ccd-5ce6-8eef-e41ee72d6334
+
+	measure 'Capture price' = DIVIDE(SUM(Supply[ValueEUR]),SUM(Supply[Output]))
+		formatString: #,0.00
+		lineageTag: 8bce81ed-95c3-5b6e-8ce9-e0bef622b29c
+
+	measure 'Capture rate' = DIVIDE([Capture price],[Mean price])
+		formatString: 0.0%
+		lineageTag: a9795e5d-2095-5996-9f96-2222eda4e02b
+
+	measure 'Solar TWh' = CALCULATE([Output TWh],Supply[Technology]="Photovoltaics")
+		formatString: #,0.00
+		lineageTag: a7755f3c-bdb2-535b-964c-d557fcccfad0
+
+	measure 'Wind TWh' = CALCULATE([Output TWh],Supply[Technology] IN {"Wind Offshore","Wind Onshore"})
+		formatString: #,0.00
+		lineageTag: c73824be-89e1-5072-acab-59066718c7e7
+
+	measure 'Nuclear TWh' = CALCULATE([Output TWh],Supply[Technology]="Nuclear")
+		formatString: #,0.00
+		lineageTag: 4ec7e732-725d-55b4-a38e-0bbf543f606c
+
+	column Day
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bd4823e5-e421-5b44-8e1f-503b1033813b
+		summarizeBy: none
+		sourceColumn: Day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Technology
+		dataType: string
+		lineageTag: e19be1e7-11ae-5de1-8688-a519c94f4c22
+		summarizeBy: none
+		sourceColumn: Technology
+
+	column Class
+		dataType: string
+		lineageTag: c38deb46-7d12-5682-85a3-0b0de0c2c839
+		summarizeBy: none
+		sourceColumn: Class
+
+	column Output
+		dataType: double
+		lineageTag: 7956077f-975c-55ba-98f1-198136f60c78
+		summarizeBy: none
+		sourceColumn: Output
+
+	column ValueEUR
+		dataType: double
+		lineageTag: fec0025f-d5e1-5389-98d6-d72e6546649e
+		summarizeBy: none
+		sourceColumn: ValueEUR
+
+	partition Supply = m
+		mode: import
+		source =
+				let
+				    Local = Table.PromoteHeaders(Csv.Document(File.Contents("D:\EnergyFlow-DE\data\processed\powerbi\Supply.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),
+				    Source = if UseWarehouse then PostgreSQL.Database("127.0.0.1:5432", "energyflow", [Query="select i.delivery_date as ""Day"",initcap(replace(s.technology,'_',' ')) as ""Technology"",case when renewable then 'Renewable' else 'Conventional & storage' end as ""Class"",sum(mwh) as ""Output"",sum(spot_value_eur) as ""ValueEUR"" from analytics.source_hour s join dw.dim_interval i using(start_utc) join dw.dim_technology using(technology) group by 1,2,3"]) else Local,
+				    Typed = Table.TransformColumnTypes(Source, {{"Day", type date}, {"Technology", type text}, {"Class", type text}, {"Output", type number}, {"ValueEUR", type number}}, "en-US")
+				in
+				    Typed
+

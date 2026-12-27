@@ -1,0 +1,86 @@
+import json
+import re
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT / "powerbi"
+R = P / "EnergyFlow.Report/definition/pages"
+M = P / "EnergyFlow.SemanticModel/definition"
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def test_pages_and_visuals():
+    pages = read(R / "pages.json")
+    assert len(set(pages["pageOrder"])) == 11
+    assert pages["activePageName"] == pages["pageOrder"][0]
+    for i, name in enumerate(pages["pageOrder"]):
+        page = read(R / name / "page.json")
+        assert (page.get("visibility") == "HiddenInViewMode") == (i >= 9)
+        visuals = list((R / name / "visuals").glob("*/visual.json"))
+        assert len(visuals) >= (3 if i == 9 else 12)
+        for visual in visuals:
+            v = read(visual)
+            pos = v["position"]
+            assert 0 <= pos["x"] <= page["width"] - pos["width"]
+            assert 0 <= pos["y"] <= page["height"] - pos["height"]
+            assert v["name"] == visual.parent.name
+
+
+def test_bindings():
+    tables = {
+        p.stem: p.read_text(encoding="utf-8-sig") for p in (M / "tables").glob("*.tmdl")
+    }
+    assert len(tables) == 7
+    for v in R.glob("*/visuals/*/visual.json"):
+        for role in read(v)["visual"].get("query", {}).get("queryState", {}).values():
+            for item in role["projections"]:
+                kind, field = next(iter(item["field"].items()))
+                table = tables[field["Expression"]["SourceRef"]["Entity"]]
+                assert re.search(
+                    r"(?m)^\s*"
+                    + kind.lower()
+                    + r" '?"
+                    + re.escape(field["Property"])
+                    + r"'?(?: =|\s*$)",
+                    table,
+                ), v
+
+
+@pytest.mark.historical
+def test_snapshot():
+    data = ROOT / "data/processed/powerbi"
+    if not (data / "Market.csv").exists():
+        pytest.skip("Generate local snapshots first")
+    f = pd.read_csv(data / "Market.csv")
+    assert len(f) == 52608
+    assert f.Price.mean() == pytest.approx(104.250555, abs=0.00001)
+    assert f.Renewable.sum() / f.Generation.sum() == pytest.approx(
+        0.508597, abs=0.00001
+    )
+    s = pd.read_csv(data / "Supply.csv")
+    assert s.Output.sum() == pytest.approx(f.Generation.sum())
+    assert len(pd.read_csv(data / "Calendar.csv")) == 2192
+
+
+def test_drillthrough_and_tooltip():
+    pages = [read(p) for p in (R).glob("*/page.json")]
+    detail = next(page for page in pages if page.get("type") == "Drillthrough")
+    tip = next(page for page in pages if page.get("type") == "Tooltip")
+    param = detail["pageBinding"]["parameters"][0]
+    target = detail["filterConfig"]["filters"][0]
+    assert param["boundFilter"] == target["name"]
+    assert param["fieldExpr"] == target["field"]
+    assert target["field"]["Column"]["Property"] == "Year"
+    assert target["field"]["Column"]["Expression"]["SourceRef"]["Entity"] == "Calendar"
+    linked = []
+    for path in R.glob("*/visuals/*/visual.json"):
+        objects = read(path)["visual"].get("visualContainerObjects", {})
+        for binding in objects.get("visualTooltip", []):
+            linked.append(binding["properties"]["section"]["expr"]["Literal"]["Value"])
+    assert set(linked) == {"'" + tip["name"] + "'"}
