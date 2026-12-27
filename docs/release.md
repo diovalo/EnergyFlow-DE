@@ -36,7 +36,7 @@ if ($actual -ne $expected) { throw 'Source archive checksum mismatch' }
 
 ## Before public release
 
-- Decide the repository owner, visibility and software licence. The [data attribution terms](../DATA_SOURCES.md) concern source observations. No project code licence has been selected.
+- The original code uses the [MIT License](../LICENSE). Keep the [data attribution terms](../DATA_SOURCES.md) with the underlying observations and derived reports.
 - Review the [Power BI path configuration](powerbi.md) and [attended flow](../power_automate/README.md). Their default working directory is D:\EnergyFlow-DE. The explorer works independently of these desktop applications.
 - At the first authorized push, check both hosted operating systems and the PostgreSQL job. Hosted CI and branch protection are outside the local audit.
 - Preserve the five monitoring warnings in the presentation of run 4. They concern missing trade intervals, incomplete trade hours, nuclear and residual-load repairs, and unusual prices. No quality rule failed. Check the newest run before packaging a later snapshot.

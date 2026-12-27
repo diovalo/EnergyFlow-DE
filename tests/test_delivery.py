@@ -8,6 +8,7 @@ def test_delivery_contents(monkeypatch):
     package = importlib.import_module("package_source")
     paths = {p.as_posix() for p in package.sources(root)}
     assert {
+        "LICENSE",
         ".github/workflows/ci.yml",
         "database/init/01-role.sql",
         "powerbi/EnergyFlow.Report/StaticResources/RegisteredResources/Nord.json",

@@ -56,5 +56,7 @@ The [release checklist](docs/release.md) covers packaging and publication decisi
 
 ## Sources and scope
 
+The original project code is available under the [MIT License](LICENSE). Third-party data retains the [source-specific licences and attribution requirements](DATA_SOURCES.md).
+
 Electricity data © [Bundesnetzagentur | SMARD.de](https://www.smard.de/en/datennutzung). Weather data by [Open-Meteo](https://open-meteo.com/), including modified Copernicus Climate Change Service information (ECMWF ERA5). EnergyFlow DE converts units, aligns intervals, flags repairs and aggregates observations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather comparisons use ten locations. Capture prices exclude subsidies, hedges and contract terms.
 

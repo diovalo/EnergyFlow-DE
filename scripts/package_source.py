@@ -20,6 +20,7 @@ PATTERNS = [
     "compose.yaml",
     "requirements-win-py313.txt",
     "README.md",
+    "LICENSE",
     "SETUP.md",
     "assets/EnergyFlow-DE.html",
     "scripts/portfolio.html.in",
