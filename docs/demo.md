@@ -4,21 +4,20 @@ Start with the [live interactive portfolio](https://diovalo.github.io/EnergyFlow
 
 Open the [offline explorer](../assets/EnergyFlow-DE.html) in a browser. It starts on 2025. Choose dashboards in the top navigation or the menu above the title on narrow screens. Choose **View Power BI** for the original all-year export, then close it to use the interactive tables. For the live version, open the refreshed [Power BI project](../powerbi/EnergyFlow.pbip) and the workbook created by [Excel reporting](../excel/README.md). Power BI year slicers are specific to each page.
 
-| Time | Show | Talking point |
-|---|---|---|
-| 0:00–0:40 | Executive overview | “The six-year price average is €104.25/MWh. Would that price describe the electricity a solar generator actually produced?” |
-| 0:40–1:40 | Renewable value, 2025 | “The market averaged €89.32/MWh in 2025. Weighting each interval by solar production gives €45.96/MWh. The same calculation gives €85.53/MWh for offshore wind.” |
-| 1:40–2:25 | Wholesale prices | “Negative prices lasted 574 hours and 45 minutes. I sum negative delivery minutes because the last quarter of 2025 uses 15-minute products.” |
-| 2:25–3:10 | Cross-border trade | “The all-year card shows incomplete data because some partner intervals are missing. Select 2025 in Desktop. All partners reported, so the report can show net exports of −21.92 TWh.” |
-| 3:10–4:00 | Data quality | “Run 4 completed with five warnings and no failures. Repairs remain visible. A failed rule prevents the report files from being replaced.” |
-| 4:00–5:00 | Excel and the architecture diagram | “Changing the gold cell updates the annual views. Python checks the workbook against PostgreSQL for every year. Power Automate starts the reporting job, then an analyst refreshes the Power BI model.” |
+## Explore the dashboards
 
-## Technical follow-up
+| View | What to check |
+| --- | --- |
+| Executive overview | Compare the six-year average of €104.25/MWh with the average for a single delivery year. |
+| Renewable value | Select 2025. Compare the market average of €89.32/MWh with the generation-weighted prices for solar (€45.96/MWh) and offshore wind (€85.53/MWh). |
+| Wholesale prices | Check the 2025 negative-price duration of 574 hours and 45 minutes. The final quarter includes 15-minute products. |
+| Cross-border trade | Compare the incomplete all-year total with 2025 in Power BI Desktop. Complete partner coverage in 2025 allows the report to show net exports of −21.92 TWh. |
+| Data quality | Inspect the five warnings and zero failures in the run 4 snapshot. Follow the repair records back to the affected intervals. |
+| Excel | Change the delivery year in the gold cell. Compare the Renewables sheet with the [valuation query](findings.md) using unrounded values. |
 
-- **Can the figures be reproduced?** Run the [valuation query](findings.md) and compare the unrounded figures with Excel’s Renewables sheet. Capture rate divides the technology price by the time-weighted market price.
-- **How does the pipeline handle daylight saving?** Show [the interval key](warehouse.md). UTC distinguishes the repeated local hour, while Berlin dates group deliveries for reporting.
-- **What happens when an output is locked?** The job stages and verifies the files first, then attempts rollback if a replacement fails. Close Excel before demonstrating a refresh.
-- **What runs in CI?** Show [the workflow](../.github/workflows/ci.yml) and [hosted results](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml). Tests with synthetic inputs and a temporary PostgreSQL database run separately from local historical checks.
+## Verify the outputs
+
+Review the [warehouse interval key](warehouse.md) and [pipeline checks](../.github/workflows/ci.yml). The [hosted tests](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) use synthetic inputs and a temporary PostgreSQL database. Historical comparisons run locally.
 
 ## Optional live refresh
 

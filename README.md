@@ -24,6 +24,12 @@ EnergyFlow DE connects six years of German electricity and weather data to a Pos
 | Can prices rise while more intervals go negative? | The annual mean rose from €78.51 to €89.32/MWh between 2024 and 2025. Negative prices lasted 117 hours and 45 minutes longer. | An annual average hides the periods when flexible demand might benefit. |
 | Can the trade balance be trusted? | Germany imported a net 21.92 TWh in 2025 across 11 partners. Some earlier years lack complete records. | The report leaves net trade blank when any required interval is missing. |
 
+## Design decisions
+
+- **Store interval keys in UTC.** The two occurrences of the same local hour in autumn have distinct keys. Berlin calendar dates still determine the reporting year.
+- **Weight prices by delivered energy.** A generator earns the prices in effect when it produces electricity. Weighting each interval by output captures that difference from the market average.
+- **Preserve gaps in cross-border data.** Missing partner readings can distort net exports. The dashboard flags incomplete coverage instead of assuming zero flow.
+
 ## How the system works
 
 ```mermaid
