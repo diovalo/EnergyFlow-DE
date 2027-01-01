@@ -23,6 +23,7 @@ PATTERNS = [
     "LICENSE",
     "SETUP.md",
     "assets/EnergyFlow-DE.html",
+    "assets/readme-hero.png",
     "scripts/portfolio.html.in",
     "assets/screenshots/powerbi-[1-9].png",
     "DATA_SOURCES.md",
