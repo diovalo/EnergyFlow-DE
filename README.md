@@ -1,22 +1,63 @@
-# EnergyFlow DE
+<div align="center">
 
-**German Electricity Market Analytics & Business Intelligence Platform**
+<img src="assets/readme-hero.png" alt="EnergyFlow DE — German electricity markets, 2020–2025" width="100%">
 
-**[Open the live dashboards](https://diovalo.github.io/EnergyFlow-DE/)** · [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) · [MIT License](LICENSE)
+<h3>What was a megawatt-hour of German solar generation worth in 2025?</h3>
 
-What was a megawatt-hour of German solar generation worth in 2025? The German–Luxembourg day-ahead market averaged **€89.32/MWh**. Weighting each price by the electricity solar plants produced during that interval gives **€45.96/MWh**. The difference matters when estimating the spot value of a generation portfolio.
+![Python](https://img.shields.io/badge/Python-075456?style=flat)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL%2017-075456?style=flat)
+![Power BI](https://img.shields.io/badge/Power%20BI-075456?style=flat)
+![DAX](https://img.shields.io/badge/DAX-075456?style=flat)
+![Excel](https://img.shields.io/badge/Excel-075456?style=flat)
+<br>
+![9 dashboards](https://img.shields.io/badge/9%20dashboards-087568?style=flat)
+![39 measures](https://img.shields.io/badge/39%20measures-087568?style=flat)
+![36 quality checks](https://img.shields.io/badge/36%20quality%20checks-087568?style=flat)
+
+**[Quick start](#quick-start)** ·
+**[Tour](#tour)** ·
+**[Three results worth investigating](#three-results-worth-investigating)** ·
+**[How the system works](#how-the-system-works)** ·
+**[Explore or reproduce](#explore-or-reproduce)**
+
+</div>
+
+---
+
+The German–Luxembourg day-ahead market averaged **€89.32/MWh**. Weighting each price by the electricity solar plants produced during that interval gives **€45.96/MWh**. The difference matters when estimating the spot value of a generation portfolio.
 
 EnergyFlow DE connects six years of German electricity and weather data to a PostgreSQL warehouse, nine Power BI dashboards and automated Excel reports. The analysis covers **52,608 delivery hours** from 2020 through 2025.
 
+<a id="quick-start"></a>
+
+## 🚀 Quick start
+
+[Open the live dashboards](https://diovalo.github.io/EnergyFlow-DE/) · [Run the demo](docs/demo.md) · [Set up the project](SETUP.md)
+
+Select **2025** and open **Renewable value**. Compare the solar capture price with wind and the annual market average.
+
 [Excel workbook](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow.xlsx) · [2025 management PDF](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-2025.pdf) · [Power BI snapshots](https://github.com/diovalo/EnergyFlow-DE/releases/download/v0.1.0/EnergyFlow-snapshots.zip)
 
-[Power BI gallery](docs/gallery.md) · [Read the market analysis](docs/findings.md) · [Run the demo](docs/demo.md) · [Set up the project](SETUP.md)
+<a id="tour"></a>
 
-[![Power BI executive overview showing six years of output, demand, renewable share and prices](assets/screenshots/powerbi-1.png)](https://diovalo.github.io/EnergyFlow-DE/)
+## 🎬 Tour
 
-*Power BI Desktop, all six delivery years. The dashboard shows total output and demand across the selected period.*
+<table>
+<tr>
+<td width="50%" valign="top"><a href="assets/screenshots/powerbi-1.png"><img src="assets/screenshots/powerbi-1.png" alt="Executive overview" width="100%"></a><br><b>Executive overview</b></td>
+<td width="50%" valign="top"><a href="assets/screenshots/powerbi-5.png"><img src="assets/screenshots/powerbi-5.png" alt="Renewable capture prices" width="100%"></a><br><b>Renewable capture prices</b></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="assets/screenshots/powerbi-4.png"><img src="assets/screenshots/powerbi-4.png" alt="Wholesale prices" width="100%"></a><br><b>Wholesale prices</b></td>
+<td width="50%" valign="top"><a href="assets/screenshots/powerbi-9.png"><img src="assets/screenshots/powerbi-9.png" alt="Check data coverage" width="100%"></a><br><b>Check data coverage</b></td>
+</tr>
+</table>
 
-## Three results worth investigating
+[Browse all nine dashboards](docs/gallery.md) · [Read the market analysis](docs/findings.md)
+
+<a id="three-results-worth-investigating"></a>
+
+## 📊 Three results worth investigating
 
 | Question | Finding | Why it matters |
 |---|---|---|
@@ -24,13 +65,9 @@ EnergyFlow DE connects six years of German electricity and weather data to a Pos
 | Can prices rise while more intervals go negative? | The annual mean rose from €78.51 to €89.32/MWh between 2024 and 2025. Negative prices lasted 117 hours and 45 minutes longer. | An annual average hides the periods when flexible demand might benefit. |
 | Can the trade balance be trusted? | Germany imported a net 21.92 TWh in 2025 across 11 partners. Some earlier years lack complete records. | The report leaves net trade blank when any required interval is missing. |
 
-## Design decisions
+<a id="how-the-system-works"></a>
 
-- **Store interval keys in UTC.** The two occurrences of the same local hour in autumn have distinct keys. Berlin calendar dates still determine the reporting year.
-- **Weight prices by delivered energy.** A generator earns the prices in effect when it produces electricity. Weighting each interval by output captures that difference from the market average.
-- **Preserve gaps in cross-border data.** Missing partner readings can distort net exports. The dashboard flags incomplete coverage instead of assuming zero flow.
-
-## How the system works
+## 🏗️ How the system works
 
 ```mermaid
 flowchart LR
@@ -56,7 +93,18 @@ flowchart LR
 | Reconcile reports before replacing files | [Reporting automation](scripts/refresh_reports.py) stages seven Power BI inputs, an Excel workbook and a ten-page PDF. |
 | Test on a clean checkout | [GitHub Actions](.github/workflows/ci.yml) defines Windows and Linux checks, an isolated PostgreSQL job and optional source delivery. |
 
-## Explore or reproduce
+<details>
+<summary><b>Design decisions</b></summary>
+
+- **Store interval keys in UTC.** The two occurrences of the same local hour in autumn have distinct keys. Berlin calendar dates still determine the reporting year.
+- **Weight prices by delivered energy.** A generator earns the prices in effect when it produces electricity. Weighting each interval by output captures that difference from the market average.
+- **Preserve gaps in cross-border data.** Missing partner readings can distort net exports. The dashboard flags incomplete coverage instead of assuming zero flow.
+
+</details>
+
+<a id="explore-or-reproduce"></a>
+
+## 🛠️ Explore or reproduce
 
 - **Without desktop software**, download [the offline portfolio](assets/EnergyFlow-DE.html) and open it in a browser. Choose from nine dashboards, change delivery years, and download the tables as CSV. Renewable value compares solar and wind capture prices. **View Power BI** opens the original static exports. GitHub displays the HTML source in its file viewer.
 - **For Power BI Desktop**, [use the seven CSVs](docs/powerbi.md#open-the-released-snapshot) to explore the nine report pages and 39 DAX measures without a local database.
@@ -65,9 +113,10 @@ flowchart LR
 
 The [release checklist](docs/release.md) covers packaging and verification. The local suite covers 48 tests, including delivery-time edge cases, report reconciliation and the offline portfolio. [GitHub Actions](https://github.com/diovalo/EnergyFlow-DE/actions/workflows/ci.yml) runs the portable checks on Windows and Ubuntu, then tests a fresh PostgreSQL instance and the extracted ZIP on Ubuntu. Power Automate runs an attended refresh. Power BI Desktop loads the refreshed files through **Home → Refresh**.
 
-## Sources and scope
+<a id="sources-and-scope"></a>
+
+## 📄 Sources and scope
 
 The original project code is available under the [MIT License](LICENSE). Third-party data retains the [source-specific licences and attribution requirements](DATA_SOURCES.md).
 
 Electricity data © [Bundesnetzagentur | SMARD.de](https://www.smard.de/en/datennutzung). Weather data by [Open-Meteo](https://open-meteo.com/), including modified Copernicus Climate Change Service information (ECMWF ERA5). EnergyFlow DE converts units, aligns intervals, flags repairs and aggregates observations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather comparisons use ten locations. Capture prices exclude subsidies, hedges and contract terms.
-
